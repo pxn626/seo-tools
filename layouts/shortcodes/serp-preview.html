@@ -1,0 +1,115 @@
+<div class="tool-container" id="serp-tool">
+  <style>
+    #serp-tool { max-width: 920px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    #serp-tool .sp-input { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 20px; }
+    #serp-tool .sp-field { margin-bottom: 16px; }
+    #serp-tool label { display: block; font-weight: 600; margin-bottom: 4px; color: #1f2937; font-size: 14px; }
+    #serp-tool input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+    #serp-tool input:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+    #serp-tool .sp-counter { font-size: 13px; color: #6b7280; margin-top: 4px; }
+    #serp-tool .sp-counter.warn { color: #ea580c; font-weight: 600; }
+    #serp-tool .sp-counter.over { color: #dc2626; font-weight: 600; }
+    #serp-tool .sp-section-title { font-size: 18px; font-weight: 600; color: #1f2937; margin: 24px 0 12px 0; }
+    #serp-tool .sp-desktop { max-width: 600px; }
+    #serp-tool .sp-mobile { max-width: 400px; }
+    #serp-tool .sp-result { font-family: arial, sans-serif; padding: 8px 0; }
+    #serp-tool .sp-result .sp-url { font-size: 14px; color: #202124; line-height: 1.3; }
+    #serp-tool .sp-result .sp-breadcrumb { font-size: 12px; color: #5f6368; }
+    #serp-tool .sp-result .sp-title { font-size: 20px; color: #1a0dab; line-height: 1.3; cursor: pointer; text-decoration: none; display: block; margin: 4px 0; }
+    #serp-tool .sp-result .sp-title:hover { text-decoration: underline; }
+    #serp-tool .sp-result .sp-desc { font-size: 14px; color: #4d5156; line-height: 1.58; word-wrap: break-word; }
+    #serp-tool .sp-result .sp-desc b { font-weight: normal; color: #4d5156; }
+    #serp-tool .sp-mobile .sp-result .sp-title { font-size: 18px; }
+    #serp-tool .sp-mobile .sp-result .sp-desc { font-size: 13px; }
+    @media (prefers-color-scheme: dark) {
+      #serp-tool .sp-input { background: #1e293b; border-color: #334155; }
+      #serp-tool label { color: #e2e8f0; }
+      #serp-tool input { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+      #serp-tool .sp-section-title { color: #e2e8f0; }
+      #serp-tool .sp-result .sp-url { color: #b1b3b4; }
+      #serp-tool .sp-result .sp-breadcrumb { color: #9aa0a6; }
+      #serp-tool .sp-result .sp-title { color: #8ab4f8; }
+      #serp-tool .sp-result .sp-desc, #serp-tool .sp-result .sp-desc b { color: #b1b3b4; }
+    }
+  </style>
+
+  <div class="sp-input">
+    <div class="sp-field">
+      <label>页面标题 (Title Tag) — 建议 ≤ 60 字符</label>
+      <input type="text" id="sp-title" value="充电时间计算器 — 7kW/11kW/22kW 全场景在线估算" maxlength="200">
+      <div class="sp-counter" id="sp-title-counter">0 字符</div>
+    </div>
+    <div class="sp-field">
+      <label>页面描述 (Meta Description) — 建议 ≤ 160 字符</label>
+      <input type="text" id="sp-desc" value="免费在线充电时间计算器,输入电池容量 kWh、充电功率 kW 即可算出 0-100%/50%/80% 充电时长,覆盖家用桩、特斯拉超充,纯前端运行。" maxlength="500">
+      <div class="sp-counter" id="sp-desc-counter">0 字符</div>
+    </div>
+    <div class="sp-field">
+      <label>页面 URL (Canonical URL)</label>
+      <input type="text" id="sp-url" value="https://elec.webpenson.com/tools/charging-time-calculator/">
+    </div>
+  </div>
+
+  <div class="sp-section-title">🖥️ Google 桌面端预览</div>
+  <div class="sp-desktop">
+    <div class="sp-result" id="sp-desk-result"></div>
+  </div>
+
+  <div class="sp-section-title">📱 Google 移动端预览</div>
+  <div class="sp-mobile">
+    <div class="sp-result" id="sp-mob-result"></div>
+  </div>
+
+  <script>
+  (function(){
+    function getChars(s) { return Array.from(s).length; }
+    function getPixel(s) { return s.length * 7.5; }
+    function updateCounter(input, counter, soft, hard) {
+      var len = getChars(input.value);
+      counter.textContent = len + ' 字符 (约 ' + Math.round(getPixel(input.value)) + ' 像素)';
+      counter.classList.remove('warn', 'over');
+      if (len > hard) counter.classList.add('over');
+      else if (len > soft) counter.classList.add('warn');
+    }
+    function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function parseUrl(url) {
+      try {
+        var u = new URL(url);
+        var host = u.hostname.replace(/^www\./, '');
+        var path = u.pathname === '/' ? '' : u.pathname;
+        return { host: host, path: path, full: host + path };
+      } catch (e) {
+        return { host: url, path: '', full: url };
+      }
+    }
+    function render(containerId, mobile) {
+      var t = document.getElementById('sp-title').value;
+      var d = document.getElementById('sp-desc').value;
+      var u = document.getElementById('sp-url').value;
+      var urlData = parseUrl(u);
+      var html = '';
+      if (urlData.path) {
+        html += '<div class="sp-breadcrumb">' + escapeHtml(urlData.host) + ' <span style="color:#70757a">›</span> ' + escapeHtml(urlData.path.replace(/\//g,' › ')) + '</div>';
+      } else {
+        html += '<div class="sp-breadcrumb">' + escapeHtml(urlData.host) + '</div>';
+      }
+      html += '<a href="#" class="sp-title" onclick="return false">' + escapeHtml(t) + '</a>';
+      var date = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+      html += '<div class="sp-desc">' + escapeHtml(date) + ' \u2014 ' + escapeHtml(d) + '</div>';
+      document.getElementById(containerId).innerHTML = html;
+    }
+    function update() {
+      var t = document.getElementById('sp-title');
+      var d = document.getElementById('sp-desc');
+      updateCounter(t, document.getElementById('sp-title-counter'), 50, 60);
+      updateCounter(d, document.getElementById('sp-desc-counter'), 140, 160);
+      render('sp-desk-result', false);
+      render('sp-mob-result', true);
+    }
+    ['sp-title','sp-desc','sp-url'].forEach(function(id){
+      document.getElementById(id).addEventListener('input', update);
+    });
+    update();
+  })();
+  </script>
+</div>

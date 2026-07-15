@@ -1,0 +1,109 @@
+<div class="tool-container" id="tl-tool">
+  <style>
+    #tl-tool { max-width: 720px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    #tl-tool .tl-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+    #tl-tool label { display: block; font-weight: 600; margin-bottom: 8px; color: #1f2937; font-size: 15px; }
+    #tl-tool textarea { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; min-height: 70px; resize: vertical; box-sizing: border-box; font-family: inherit; }
+    #tl-tool textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    #tl-tool .tl-meter { margin-top: 16px; padding: 16px; border-radius: 10px; transition: background 0.2s; }
+    #tl-tool .tl-meter.green { background: #f0fdf4; border: 1px solid #86efac; }
+    #tl-tool .tl-meter.orange { background: #fff7ed; border: 1px solid #fdba74; }
+    #tl-tool .tl-meter.red { background: #fef2f2; border: 1px solid #fca5a5; }
+    #tl-tool .tl-stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,0.06); }
+    #tl-tool .tl-stat-row:last-child { border-bottom: none; }
+    #tl-tool .tl-stat-label { color: #475569; font-size: 14px; }
+    #tl-tool .tl-stat-val { font-weight: 700; font-size: 15px; }
+    #tl-tool .tl-meter.green .tl-stat-val { color: #15803d; }
+    #tl-tool .tl-meter.orange .tl-stat-val { color: #c2410c; }
+    #tl-tool .tl-meter.red .tl-stat-val { color: #b91c1c; }
+    #tl-tool .tl-bar { margin-top: 14px; }
+    #tl-tool .tl-bar-track { width: 100%; height: 8px; background: rgba(0,0,0,0.06); border-radius: 4px; overflow: hidden; position: relative; }
+    #tl-tool .tl-bar-fill { height: 100%; border-radius: 4px; transition: width 0.2s, background 0.2s; }
+    #tl-tool .tl-meter.green .tl-bar-fill { background: #22c55e; }
+    #tl-tool .tl-meter.orange .tl-bar-fill { background: #f97316; }
+    #tl-tool .tl-meter.red .tl-bar-fill { background: #ef4444; }
+    #tl-tool .tl-bar-mark { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; margin-top: 4px; }
+    #tl-tool .tl-msg { margin-top: 14px; font-size: 14px; font-weight: 600; }
+    #tl-tool .tl-meter.green .tl-msg { color: #15803d; }
+    #tl-tool .tl-meter.orange .tl-msg { color: #c2410c; }
+    #tl-tool .tl-meter.red .tl-msg { color: #b91c1c; }
+    @media (prefers-color-scheme: dark) {
+      #tl-tool .tl-card { background: #1e293b; border-color: #334155; }
+      #tl-tool label, #tl-tool .tl-stat-label { color: #cbd5e1; }
+      #tl-tool textarea { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+      #tl-tool .tl-meter.green { background: #052e16; border-color: #14532d; }
+      #tl-tool .tl-meter.orange { background: #431407; border-color: #7c2d12; }
+      #tl-tool .tl-meter.red { background: #450a0a; border-color: #7f1d1d; }
+      #tl-tool .tl-meter.green .tl-stat-val, #tl-tool .tl-meter.green .tl-msg { color: #86efac; }
+      #tl-tool .tl-meter.orange .tl-stat-val, #tl-tool .tl-meter.orange .tl-msg { color: #fdba74; }
+      #tl-tool .tl-meter.red .tl-stat-val, #tl-tool .tl-meter.red .tl-msg { color: #fca5a5; }
+    }
+  </style>
+
+  <div class="tl-card">
+    <label>页面标题 (Title Tag)</label>
+    <textarea id="tl-input" placeholder="输入你的页面标题...">充电时间计算器 — 7kW/11kW/22kW 全场景在线估算</textarea>
+
+    <div class="tl-meter green" id="tl-meter">
+      <div class="tl-stat-row"><span class="tl-stat-label">字符数 (Unicode)</span><span class="tl-stat-val" id="tl-chars">0</span></div>
+      <div class="tl-stat-row"><span class="tl-stat-label">像素宽度 (估算)</span><span class="tl-stat-val" id="tl-pixels">0 px</span></div>
+      <div class="tl-stat-row"><span class="tl-stat-label">桌面端截断阈值</span><span class="tl-stat-val">580 px</span></div>
+      <div class="tl-stat-row"><span class="tl-stat-label">移动端截断阈值</span><span class="tl-stat-val">920 px</span></div>
+
+      <div class="tl-bar">
+        <div class="tl-bar-track"><div class="tl-bar-fill" id="tl-fill" style="width:0%"></div></div>
+        <div class="tl-bar-mark"><span>0</span><span>580 (桌面端)</span><span>920 (移动端)</span></div>
+      </div>
+
+      <div class="tl-msg" id="tl-msg">✓ 安全区间</div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    function isCJK(c) {
+      var code = c.codePointAt(0);
+      return (code >= 0x4E00 && code <= 0x9FFF) || (code >= 0x3040 && code <= 0x30FF) || (code >= 0xAC00 && code <= 0xD7AF);
+    }
+    function calc(s) {
+      var chars = Array.from(s);
+      var charCount = chars.length;
+      var px = 0;
+      for (var i = 0; i < chars.length; i++) {
+        var c = chars[i];
+        if (c === ' ') { px += 4; continue; }
+        if (isCJK(c)) { px += 14; continue; }
+        if (/[a-z]/.test(c)) { px += 6; continue; }
+        if (/[A-Z]/.test(c)) { px += 7; continue; }
+        if (/[0-9]/.test(c)) { px += 7; continue; }
+        px += 8;
+      }
+      return { chars: charCount, px: Math.round(px) };
+    }
+    function update() {
+      var s = document.getElementById('tl-input').value;
+      var r = calc(s);
+      document.getElementById('tl-chars').textContent = r.chars;
+      document.getElementById('tl-pixels').textContent = r.px + ' px';
+      var meter = document.getElementById('tl-meter');
+      var fill = document.getElementById('tl-fill');
+      var msg = document.getElementById('tl-msg');
+      var level, text, pct;
+      if (r.px <= 540) {
+        level = 'green'; text = '\u2713 安全区间 - 桌面移动都不会截断'; pct = Math.min(r.px / 920 * 100, 50);
+      } else if (r.px <= 580) {
+        level = 'orange'; text = '\u26a0 临界 - 接近桌面端截断阈值,建议缩短 5-10 字符'; pct = r.px / 920 * 100;
+      } else if (r.px <= 920) {
+        level = 'orange'; text = '\u26a0 桌面端会被截断,移动端仍能完整显示'; pct = r.px / 920 * 100;
+      } else {
+        level = 'red'; text = '\u2717 严重超限 - 桌面移动端都会被截断,必须缩短'; pct = 100;
+      }
+      meter.className = 'tl-meter ' + level;
+      fill.style.width = pct + '%';
+      msg.textContent = text;
+    }
+    document.getElementById('tl-input').addEventListener('input', update);
+    update();
+  })();
+  </script>
+</div>
