@@ -1,0 +1,1198 @@
+<div class="tool-container" id="schema-tool">
+  <style>
+    /* ============================================================
+       Schema Markup Generator — Layout
+       ============================================================ */
+    #schema-tool { max-width: 1100px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; color: #1f2937; }
+    #schema-tool .sm-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 16px; }
+    #schema-tool .sm-section-title { font-size: 16px; font-weight: 700; color: #1f2937; margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px; }
+    #schema-tool .sm-section-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    #schema-tool .sm-hint { font-size: 12px; color: #6b7280; margin: 4px 0 0 0; line-height: 1.5; }
+    #schema-tool .sm-hint.warn { color: #c2410c; }
+    #schema-tool .sm-hint code { background: rgba(0,0,0,0.05); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+    /* ----- Type selector ----- */
+    #schema-tool .sm-type-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+    #schema-tool .sm-type-btn { padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; font-weight: 500; color: #374151; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    #schema-tool .sm-type-btn:hover { border-color: #2563eb; color: #2563eb; }
+    #schema-tool .sm-type-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+    #schema-tool .sm-type-desc { font-size: 13px; color: #4b5563; margin: 8px 0 0; line-height: 1.5; }
+
+    /* ----- Form ----- */
+    #schema-tool .sm-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+    @media (max-width: 640px) { #schema-tool .sm-form-grid { grid-template-columns: 1fr; } }
+    #schema-tool .sm-field { margin-bottom: 12px; }
+    #schema-tool .sm-field.full { grid-column: 1 / -1; }
+    #schema-tool .sm-field label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    #schema-tool .sm-required { color: #dc2626; font-weight: 700; margin-right: 2px; }
+    #schema-tool .sm-optional { color: #9ca3af; font-weight: 400; font-size: 12px; margin-right: 4px; }
+    #schema-tool .sm-input, #schema-tool .sm-textarea, #schema-tool .sm-select {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 14px; box-sizing: border-box; font-family: inherit; background: #fff; color: #1f2937;
+    }
+    #schema-tool .sm-input:focus, #schema-tool .sm-textarea:focus, #schema-tool .sm-select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    #schema-tool .sm-input.invalid, #schema-tool .sm-textarea.invalid, #schema-tool .sm-select.invalid { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.08); }
+    #schema-tool .sm-textarea { resize: vertical; min-height: 72px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; }
+
+    /* ----- Nested sub-form ----- */
+    #schema-tool .sm-nested-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 0; margin-bottom: 10px; background: #f9fafb; overflow: hidden; }
+    #schema-tool .sm-nested-card.invalid { border-color: #dc2626; }
+    #schema-tool .sm-nested-card summary {
+      padding: 10px 14px; cursor: pointer; font-weight: 600; color: #374151;
+      user-select: none; list-style: none; display: flex; align-items: center; gap: 6px;
+    }
+    #schema-tool .sm-nested-card summary::-webkit-details-marker { display: none; }
+    #schema-tool .sm-nested-card summary::before { content: '▸'; transition: transform 0.15s; display: inline-block; color: #6b7280; }
+    #schema-tool .sm-nested-card[open] summary::before { content: '▾'; }
+    #schema-tool .sm-nested-body { padding: 12px 14px; border-top: 1px solid #e5e7eb; background: #fff; }
+
+    /* ----- Repeating items (FAQ / HowTo / Breadcrumb) ----- */
+    #schema-tool .sm-repeating { margin-bottom: 14px; }
+    #schema-tool .sm-items-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    #schema-tool .sm-add-btn { padding: 8px 14px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.15s; }
+    #schema-tool .sm-add-btn:hover { background: #2563eb; color: #fff; }
+    #schema-tool .sm-item-summary { display: flex; align-items: center; gap: 6px; flex: 1; }
+    #schema-tool .sm-item-summary .sm-item-title { font-weight: 600; flex: 1; }
+    #schema-tool .sm-del-item { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 14px; padding: 2px 6px; line-height: 1; border-radius: 4px; }
+    #schema-tool .sm-del-item:hover { background: rgba(220,38,38,0.1); }
+
+    /* ----- Validation badges ----- */
+    #schema-tool .sm-validation-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    #schema-tool .sm-validation-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    #schema-tool .sm-validation-badge.pass { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    #schema-tool .sm-validation-badge.warn { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+    #schema-tool .sm-validation-badge.fail { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+    #schema-tool .sm-validation-list { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 13px; color: #475569; line-height: 1.7; }
+    #schema-tool .sm-validation-list li.error { color: #b91c1c; }
+    #schema-tool .sm-validation-list li.warn { color: #c2410c; }
+
+    /* ----- JSON preview ----- */
+    #schema-tool .sm-preview-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    #schema-tool .sm-preview-header .sm-section-title { margin: 0; }
+    #schema-tool .sm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #schema-tool .sm-btn { padding: 8px 16px; border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    #schema-tool .sm-btn:hover { border-color: #2563eb; color: #2563eb; }
+    #schema-tool .sm-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    #schema-tool .sm-btn.primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    #schema-tool .sm-btn.success-flash { background: #16a34a; color: #fff; border-color: #16a34a; }
+    #schema-tool .sm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #schema-tool .sm-btn:disabled:hover { border-color: #d1d5db; color: #374151; background: #fff; }
+    #schema-tool .sm-json-preview { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word; overflow-x: auto; max-height: 520px; overflow-y: auto; margin: 0; }
+    #schema-tool .sm-json-key { color: #93c5fd; font-weight: 600; }
+    #schema-tool .sm-json-string { color: #86efac; }
+    #schema-tool .sm-json-number { color: #fdba74; }
+    #schema-tool .sm-json-bool { color: #d8b4fe; font-style: italic; }
+    #schema-tool .sm-json-tag { color: #f472b6; font-weight: 700; }
+
+    /* ----- Toast ----- */
+    #schema-tool .sm-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 9999; }
+
+    /* ----- Dark mode ----- */
+    @media (prefers-color-scheme: dark) {
+      #schema-tool { color: #e2e8f0; }
+      #schema-tool .sm-card { background: #1e293b; border-color: #334155; }
+      #schema-tool .sm-section-title { color: #e2e8f0; }
+      #schema-tool .sm-hint { color: #94a3b8; }
+      #schema-tool .sm-hint code { background: rgba(255,255,255,0.08); }
+      #schema-tool .sm-type-btn { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #schema-tool .sm-type-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+      #schema-tool .sm-type-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+      #schema-tool .sm-type-desc { color: #94a3b8; }
+      #schema-tool .sm-field label { color: #cbd5e1; }
+      #schema-tool .sm-optional { color: #64748b; }
+      #schema-tool .sm-input, #schema-tool .sm-textarea, #schema-tool .sm-select { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+      #schema-tool .sm-input.invalid, #schema-tool .sm-textarea.invalid, #schema-tool .sm-select.invalid { border-color: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,0.1); }
+      #schema-tool .sm-nested-card { background: #0f172a; border-color: #334155; }
+      #schema-tool .sm-nested-card.invalid { border-color: #f87171; }
+      #schema-tool .sm-nested-card summary { color: #cbd5e1; }
+      #schema-tool .sm-nested-body { background: #1e293b; border-top-color: #334155; }
+      #schema-tool .sm-add-btn { background: #0f172a; color: #60a5fa; border-color: #2563eb; }
+      #schema-tool .sm-add-btn:hover { background: #2563eb; color: #fff; }
+      #schema-tool .sm-del-item { color: #f87171; }
+      #schema-tool .sm-validation-badge.pass { background: #052e16; color: #86efac; border-color: #14532d; }
+      #schema-tool .sm-validation-badge.warn { background: #431407; color: #fdba74; border-color: #7c2d12; }
+      #schema-tool .sm-validation-badge.fail { background: #450a0a; color: #fca5a5; border-color: #7f1d1d; }
+      #schema-tool .sm-validation-list { color: #94a3b8; }
+      #schema-tool .sm-validation-list li.error { color: #fca5a5; }
+      #schema-tool .sm-validation-list li.warn { color: #fdba74; }
+      #schema-tool .sm-btn { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #schema-tool .sm-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+      #schema-tool .sm-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+      #schema-tool .sm-btn:disabled:hover { border-color: #334155; color: #cbd5e1; background: #0f172a; }
+    }
+  </style>
+
+  <!-- ============================================================
+       Section 1: Schema Type
+       ============================================================ -->
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">1</span> 选择 Schema 类型</div>
+    <p class="sm-hint">选择最适合你页面内容的结构化数据类型。点击切换会重建表单(原数据将被重置并加载新类型的示例)。</p>
+    <div class="sm-type-row" id="sm-type-row"></div>
+    <p class="sm-type-desc" id="sm-type-desc"></p>
+  </div>
+
+  <!-- ============================================================
+       Section 2: Form
+       ============================================================ -->
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">2</span> 填写字段</div>
+    <p class="sm-hint"><span class="sm-required">*</span> = 必填;&nbsp;<span class="sm-optional">optional</span> = 可选(影响 SERP 展示但非必需)。</p>
+    <div id="sm-form-host"></div>
+  </div>
+
+  <!-- ============================================================
+       Section 3: Validation
+       ============================================================ -->
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">3</span> 校验结果</div>
+    <p class="sm-hint">实时校验必填字段、格式、嵌套完整性。Copy 按钮在校验失败时会被禁用。</p>
+    <div class="sm-validation-row" id="sm-validation-row"></div>
+    <ul class="sm-validation-list" id="sm-validation-list"></ul>
+  </div>
+
+  <!-- ============================================================
+       Section 4 + 5: Preview + Actions
+       ============================================================ -->
+  <div class="sm-card">
+    <div class="sm-preview-header">
+      <div class="sm-section-title"><span class="sm-section-num">4</span> JSON-LD 实时预览</div>
+      <div class="sm-actions">
+        <button type="button" class="sm-btn" id="sm-copy-btn">📋 复制 JSON-LD</button>
+        <button type="button" class="sm-btn primary" id="sm-download-btn">⬇ 下载 .jsonld</button>
+        <a class="sm-btn" id="sm-rich-btn" href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer">🔗 Google 富媒体测试</a>
+      </div>
+    </div>
+    <p class="sm-hint" style="margin-bottom:10px;">把这段 <code>&lt;script type="application/ld+json"&gt;</code> 块粘贴到页面 <code>&lt;head&gt;</code> 或 <code>&lt;body&gt;</code> 末尾即可。</p>
+    <pre class="sm-json-preview" id="sm-json-preview"></pre>
+  </div>
+
+  <div class="sm-toast" id="sm-toast">已复制</div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    // ============================================================
+    // XSS escape
+    // ============================================================
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ============================================================
+    // SCHEMA_TYPES — 6 main types
+    // ============================================================
+    var SCHEMA_TYPES = {
+      Article: {
+        label: 'Article',
+        icon: '📰',
+        typeName: 'Article',
+        description: '博客文章 / 新闻 / 评论文章。Google 推荐必填 headline / image / datePublished / author / publisher。',
+        fields: [
+          { id: 'headline', label: 'Headline (标题)', type: 'input', required: true, max: 110, hint: '最大 110 字符;展示在 SERP 标题位。' },
+          { id: 'image', label: 'Image URLs (每行一个)', type: 'textarea', required: true, hint: '推荐至少 3 个比例:1×1、4×3、16×9。Google AMP 富媒体至少要 1 张图。', rows: 4 },
+          { id: 'datePublished', label: 'Date Published (ISO 8601)', type: 'input', required: true, hint: '例如 2026-07-19T08:00:00+08:00 或 2026-07-19。' },
+          { id: 'dateModified', label: 'Date Modified (可选)', type: 'input', required: false, hint: '若留空则不会输出该字段。' },
+          { id: 'description', label: 'Description (描述)', type: 'textarea', required: false, max: 5000 },
+          { id: 'author', label: 'Author (作者)', type: 'nested', required: true, schema: 'Person' },
+          { id: 'publisher', label: 'Publisher (发布方)', type: 'nested', required: true, schema: 'Organization' },
+          { id: 'mainEntityOfPage', label: 'Main Entity of Page URL', type: 'input', required: false, hint: '该文章规范 URL,可选但推荐。' }
+        ],
+        sample: {
+          headline: 'How to Write SEO-Friendly Blog Posts in 2026',
+          image: 'https://example.com/seo-blog-cover-1x1.jpg\nhttps://example.com/seo-blog-cover-4x3.jpg\nhttps://example.com/seo-blog-cover-16x9.jpg',
+          datePublished: '2026-07-19T08:00:00+08:00',
+          dateModified: '2026-07-19T08:00:00+08:00',
+          description: 'Learn the proven framework for writing blog posts that rank on Google in 2026 — covering keyword research, on-page SEO, schema markup, and user intent matching.',
+          author: { name: 'Jane Smith', url: 'https://example.com/about/jane-smith' },
+          publisher: { name: 'Example Publishing Co.', logo: { url: 'https://example.com/logo.png', width: '600', height: '60' } },
+          mainEntityOfPage: 'https://example.com/blog/seo-friendly-blog-posts-2026'
+        }
+      },
+      Product: {
+        label: 'Product',
+        icon: '🛒',
+        typeName: 'Product',
+        description: '电商商品页。支持 name / image / description / sku / brand / offers(价格 + 库存)/ aggregateRating(评分)。',
+        fields: [
+          { id: 'name', label: 'Product Name', type: 'input', required: true, max: 200 },
+          { id: 'image', label: 'Image URLs (每行一个)', type: 'textarea', required: true, hint: '推荐多角度、多场景。', rows: 4 },
+          { id: 'description', label: 'Description', type: 'textarea', required: true, max: 5000 },
+          { id: 'sku', label: 'SKU (可选)', type: 'input', required: false },
+          { id: 'brand', label: 'Brand', type: 'nested', required: true, schema: 'Brand' },
+          { id: 'offers', label: 'Offers (价格 / 库存)', type: 'nested', required: true, schema: 'Offer' },
+          { id: 'aggregateRating', label: 'Aggregate Rating (可选)', type: 'nested', required: false, schema: 'AggregateRating' }
+        ],
+        sample: {
+          name: 'Sony WH-1000XM5 Wireless Noise-Canceling Headphones',
+          image: 'https://example.com/sony-xm5-1.jpg\nhttps://example.com/sony-xm5-2.jpg',
+          description: 'Industry-leading noise cancellation with Auto NC Optimizer. Crystal-clear hands-free calling with 4 beamforming microphones. Up to 30-hour battery life with quick charging.',
+          sku: 'WH1000XM5/B',
+          brand: { name: 'Sony' },
+          offers: { price: '399.99', priceCurrency: 'USD', availability: 'InStock', url: 'https://example.com/products/sony-wh-1000xm5', priceValidUntil: '2026-12-31' },
+          aggregateRating: { ratingValue: '4.7', reviewCount: '1248', bestRating: '5', worstRating: '1' }
+        }
+      },
+      FAQ: {
+        label: 'FAQ',
+        icon: '❓',
+        typeName: 'FAQPage',
+        description: '问答页 / FAQ 区。每条 FAQ 含 1 个 Question + 1 个 acceptedAnswer;text 字段为必填。',
+        fields: [
+          { id: 'faqs', label: 'FAQ Items', type: 'repeating', required: true, schema: 'Question', minItems: 1, addLabel: '+ 添加 FAQ 项', itemLabel: 'Question' }
+        ],
+        sample: {
+          faqs: [
+            { questionName: 'What is schema markup?', acceptedAnswerText: 'Schema markup is structured data using the schema.org vocabulary that helps search engines understand the content of your pages. It is written in JSON-LD, Microdata, or RDFa formats.' },
+            { questionName: 'Does schema markup improve SEO?', acceptedAnswerText: 'Schema is not a direct ranking factor, but it enables Rich Results which can boost click-through rates by 20-30% on average. It also improves content comprehension by search engines.' },
+            { questionName: 'Which schema type should I use?', acceptedAnswerText: 'Use Article for blog posts, Product for ecommerce pages, FAQ for Q&A sections, HowTo for tutorials, LocalBusiness for brick-and-mortar shops, and BreadcrumbList for site navigation.' }
+          ]
+        }
+      },
+      HowTo: {
+        label: 'HowTo',
+        icon: '🔧',
+        typeName: 'HowTo',
+        description: '步骤型教程。支持 name / description / totalTime(ISO 8601 duration)/ estimatedCost / step[]。',
+        fields: [
+          { id: 'name', label: 'HowTo Title', type: 'input', required: true, max: 200 },
+          { id: 'description', label: 'Description (可选)', type: 'textarea', required: false },
+          { id: 'totalTime', label: 'Total Time (ISO 8601 Duration)', type: 'input', required: false, hint: '例如 PT2H30M(2 小时 30 分)/ PT45M(45 分)/ PT1H。' },
+          { id: 'estimatedCost', label: 'Estimated Cost (USD, 可选)', type: 'input', required: false, hint: '数字,如 0 / 49.99。' },
+          { id: 'steps', label: 'Steps', type: 'repeating', required: true, schema: 'HowToStep', minItems: 1, addLabel: '+ 添加步骤', itemLabel: 'Step' }
+        ],
+        sample: {
+          name: 'How to Write SEO-Friendly Blog Posts in 2026',
+          description: 'A step-by-step guide to writing blog posts that rank on Google.',
+          totalTime: 'PT2H30M',
+          estimatedCost: '0',
+          steps: [
+            { name: 'Keyword Research', text: 'Find 1 primary + 3-5 secondary keywords using tools like Ahrefs, Semrush, or free alternatives.', image: '' },
+            { name: 'Outline', text: 'Create H1 / H2 / H3 structure matching search intent and reader journey.', image: '' },
+            { name: 'Write Draft', text: 'Aim 1500-2500 words. Front-load primary keyword in first 100 words.', image: '' },
+            { name: 'On-Page SEO', text: 'Add meta title, meta description, internal links, and image alt text.', image: '' },
+            { name: 'Add Schema Markup', text: 'Add Article + FAQ + BreadcrumbList JSON-LD to enhance SERP appearance.', image: '' }
+          ]
+        }
+      },
+      LocalBusiness: {
+        label: 'LocalBusiness',
+        icon: '📍',
+        typeName: 'LocalBusiness',
+        description: '本地小企业 / 实体店。必填 name / image / telephone / url / address;可选 openingHours(自动转换为 OpeningHoursSpecification)/ priceRange / geo。',
+        fields: [
+          { id: 'name', label: 'Business Name', type: 'input', required: true, max: 200 },
+          { id: 'image', label: 'Image URL', type: 'input', required: true, hint: '店铺正面照 / Logo。' },
+          { id: 'telephone', label: 'Telephone', type: 'input', required: true, hint: '国际格式,如 +1-555-123-4567。' },
+          { id: 'url', label: 'Website URL', type: 'input', required: true },
+          { id: 'address', label: 'Address', type: 'nested', required: true, schema: 'PostalAddress' },
+          { id: 'openingHours', label: 'Opening Hours (可选)', type: 'textarea', required: false, hint: '每行一条,格式:Mo-Fr 09:00-17:00 / Sa-Su 10:00-14:00。\n可用日代码:Mo Tu We Th Fr Sa Su,或范围 Mo-Fr。', rows: 3 },
+          { id: 'priceRange', label: 'Price Range (可选)', type: 'input', required: false, hint: '如 $ / $$ / $$$ / $$$$。' },
+          { id: 'geo', label: 'Geo Coordinates (可选)', type: 'nested', required: false, schema: 'GeoCoordinates' }
+        ],
+        sample: {
+          name: "Joe's Coffee Shop",
+          image: 'https://example.com/joes-coffee-front.jpg',
+          telephone: '+1-555-123-4567',
+          url: 'https://joescoffee.example.com',
+          address: { streetAddress: '123 Main Street', addressLocality: 'San Francisco', addressRegion: 'CA', postalCode: '94105', addressCountry: 'US' },
+          openingHours: 'Mo-Fr 07:00-19:00\nSa-Su 08:00-17:00',
+          priceRange: '$$',
+          geo: { latitude: '37.7749', longitude: '-122.4194' }
+        }
+      },
+      BreadcrumbList: {
+        label: 'BreadcrumbList',
+        icon: '🍞',
+        typeName: 'BreadcrumbList',
+        description: '网站层级导航。至少 2 项,工具会自动添加 position(1, 2, 3...)字段。',
+        fields: [
+          { id: 'items', label: 'Breadcrumb Items', type: 'repeating', required: true, schema: 'BreadcrumbItem', minItems: 2, addLabel: '+ 添加层级', itemLabel: 'Level' }
+        ],
+        sample: {
+          items: [
+            { name: 'Home', item: 'https://example.com/' },
+            { name: 'Blog', item: 'https://example.com/blog/' },
+            { name: 'SEO Tips', item: 'https://example.com/blog/seo-tips/' },
+            { name: '2026 Guide', item: 'https://example.com/blog/seo-tips/2026-guide/' }
+          ]
+        }
+      }
+    };
+
+    // ============================================================
+    // NESTED_SCHEMAS — 11 nested types
+    // ============================================================
+    var NESTED_SCHEMAS = {
+      Person: {
+        fields: [
+          { id: 'name', label: 'Name', type: 'input', required: true },
+          { id: 'url', label: 'URL (可选)', type: 'input', required: false, hint: '作者简介页 / 个人网站。' }
+        ]
+      },
+      Organization: {
+        fields: [
+          { id: 'name', label: 'Organization Name', type: 'input', required: true },
+          { id: 'logo', label: 'Logo (Google 要求 ImageObject + 尺寸)', type: 'nested', required: true, schema: 'ImageObject' }
+        ]
+      },
+      ImageObject: {
+        fields: [
+          { id: 'url', label: 'Logo URL', type: 'input', required: true },
+          { id: 'width', label: 'Width (px)', type: 'number', required: true, min: 1 },
+          { id: 'height', label: 'Height (px)', type: 'number', required: true, min: 1 }
+        ]
+      },
+      Brand: {
+        fields: [
+          { id: 'name', label: 'Brand Name', type: 'input', required: true }
+        ]
+      },
+      Offer: {
+        fields: [
+          { id: 'price', label: 'Price', type: 'number', required: true, step: '0.01', min: 0.01, hint: '数字,不带货币符号。' },
+          { id: 'priceCurrency', label: 'Currency (ISO 4217)', type: 'select', required: true, options: ['USD','EUR','GBP','CAD','AUD','JPY','CNY','INR','MXN','BRL','CHF','SEK','NZD','SGD','HKD','KRW'] },
+          { id: 'availability', label: 'Availability', type: 'select', required: true, options: ['InStock','OutOfStock','PreOrder','Discontinued','LimitedAvailability','BackOrder','SoldOut'] },
+          { id: 'url', label: 'Offer URL (可选)', type: 'input', required: false },
+          { id: 'priceValidUntil', label: 'Price Valid Until (可选)', type: 'input', required: false, hint: 'YYYY-MM-DD,例如 2026-12-31。' }
+        ]
+      },
+      AggregateRating: {
+        fields: [
+          { id: 'ratingValue', label: 'Average Rating (0-5)', type: 'number', required: true, step: '0.1', min: 0, max: 5, hint: '如 4.7。' },
+          { id: 'reviewCount', label: 'Review Count', type: 'number', required: true, min: 1, hint: '评论总数,如 1248。' },
+          { id: 'bestRating', label: 'Best Rating (默认 5)', type: 'number', required: false, default: 5 },
+          { id: 'worstRating', label: 'Worst Rating (默认 1)', type: 'number', required: false, default: 1 }
+        ]
+      },
+      Question: {
+        fields: [
+          { id: 'questionName', label: 'Question', type: 'input', required: true },
+          { id: 'acceptedAnswerText', label: 'Answer', type: 'textarea', required: true, rows: 3 }
+        ]
+      },
+      HowToStep: {
+        fields: [
+          { id: 'name', label: 'Step Title', type: 'input', required: true },
+          { id: 'text', label: 'Step Description', type: 'textarea', required: true, rows: 3 },
+          { id: 'image', label: 'Step Image URL (可选)', type: 'input', required: false }
+        ]
+      },
+      PostalAddress: {
+        fields: [
+          { id: 'streetAddress', label: 'Street Address', type: 'input', required: true },
+          { id: 'addressLocality', label: 'City', type: 'input', required: true },
+          { id: 'addressRegion', label: 'State / Region', type: 'input', required: true },
+          { id: 'postalCode', label: 'Postal Code', type: 'input', required: true },
+          { id: 'addressCountry', label: 'Country (ISO 3166-1 alpha-2)', type: 'select', required: true, options: ['US','GB','CA','AU','DE','FR','JP','CN','IN','BR','MX','ES','IT','NL','SE','SG','HK','TW','KR','NZ'] }
+        ]
+      },
+      GeoCoordinates: {
+        fields: [
+          { id: 'latitude', label: 'Latitude', type: 'number', required: true, step: '0.000001', min: -90, max: 90 },
+          { id: 'longitude', label: 'Longitude', type: 'number', required: true, step: '0.000001', min: -180, max: 180 }
+        ]
+      },
+      BreadcrumbItem: {
+        fields: [
+          { id: 'name', label: 'Label', type: 'input', required: true },
+          { id: 'item', label: 'URL', type: 'input', required: true, hint: '完整 URL,例如 https://example.com/blog/。' }
+        ]
+      }
+    };
+
+    // ============================================================
+    // State
+    // ============================================================
+    var state = {
+      type: 'Article',
+      data: {}
+    };
+
+    // ============================================================
+    // Helpers — nested path read/write
+    // ============================================================
+    function getNestedValue(obj, path) {
+      if (!path) return obj;
+      return path.split('.').reduce(function(o, k){
+        if (o == null) return undefined;
+        if (typeof k === 'string' && /^\d+$/.test(k)) k = parseInt(k, 10);
+        return o[k];
+      }, obj);
+    }
+
+    function setNestedValue(obj, path, value) {
+      var keys = path.split('.').map(function(k){ return /^\d+$/.test(k) ? parseInt(k, 10) : k; });
+      var cur = obj;
+      for (var i = 0; i < keys.length - 1; i++) {
+        var k = keys[i];
+        if (cur[k] == null || typeof cur[k] !== 'object') {
+          cur[k] = (typeof keys[i+1] === 'number') ? [] : {};
+        }
+        cur = cur[k];
+      }
+      cur[keys[keys.length - 1]] = value;
+    }
+
+    function isEmpty(v) {
+      if (v == null) return true;
+      if (typeof v === 'string') return v.trim() === '';
+      if (Array.isArray(v)) return v.length === 0;
+      if (typeof v === 'object') {
+        for (var k in v) if (!isEmpty(v[k])) return false;
+        return true;
+      }
+      return false;
+    }
+
+    function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function multilineToArray(str) {
+      if (!str) return null;
+      var lines = String(str).split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+      if (lines.length === 0) return null;
+      return lines.length === 1 ? lines[0] : lines;
+    }
+
+    function isValidISO8601(str) {
+      if (!str) return false;
+      var s = String(str).trim();
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(s)) return true;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return true;
+      return false;
+    }
+
+    function isValidUrl(str) {
+      if (!str) return false;
+      return /^https?:\/\/.+/.test(String(str).trim());
+    }
+
+    function isPositiveNumber(str) {
+      var n = parseFloat(str);
+      return !isNaN(n) && n > 0 && /^-?\d+(\.\d+)?$/.test(String(str).trim());
+    }
+
+    // ============================================================
+    // openingHours parser — "Mo-Fr 07:00-19:00\nSa-Su 08:00-17:00"
+    // → OpeningHoursSpecification[]
+    // ============================================================
+    var DAY_MAP = { Mo:1, Tu:2, We:3, Th:4, Fr:5, Sa:6, Su:7, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6, Sun:7 };
+    var DAY_LONG = ['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+    function parseOpeningHours(text) {
+      if (!text) return null;
+      var lines = String(text).split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+      var specs = [];
+      lines.forEach(function(line){
+        var m = line.match(/^([A-Za-z]+(?:-[A-Za-z]+)?)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
+        if (!m) return;
+        var dayPart = m[1];
+        var opens = m[2];
+        var closes = m[3];
+        var dayList = [];
+        if (dayPart.indexOf('-') !== -1) {
+          var parts = dayPart.split('-');
+          var start = DAY_MAP[parts[0]];
+          var end = DAY_MAP[parts[1]];
+          if (start && end) {
+            // wrap around (e.g. Sa-Mo)
+            var i = start;
+            var guard = 0;
+            while (guard < 14) {
+              dayList.push(DAY_LONG[i]);
+              if (i === end) break;
+              i = (i % 7) + 1;
+              guard++;
+            }
+          }
+        } else if (DAY_MAP[dayPart]) {
+          dayList.push(DAY_LONG[DAY_MAP[dayPart]]);
+        }
+        if (dayList.length > 0) {
+          specs.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayList, opens: opens, closes: closes });
+        }
+      });
+      return specs.length > 0 ? specs : null;
+    }
+
+    // ============================================================
+    // Field renderer
+    // ============================================================
+    function renderField(field, pathPrefix) {
+      var fullPath = pathPrefix ? pathPrefix + '.' + field.id : field.id;
+      var fullId = 'sm-f-' + fullPath.replace(/\./g, '-');
+      var val = getNestedValue(state.data, fullPath);
+      var valStr = (val == null) ? '' : String(val);
+
+      var html = '<div class="sm-field">';
+      html += '<label for="' + fullId + '">';
+      if (field.required) html += '<span class="sm-required">*</span> ';
+      else html += '<span class="sm-optional">optional</span> ';
+      html += esc(field.label) + '</label>';
+
+      if (field.type === 'input') {
+        html += '<input type="text" class="sm-input" id="' + fullId + '" value="' + esc(valStr) + '"';
+        if (field.max) html += ' maxlength="' + field.max + '"';
+        html += ' data-path="' + esc(fullPath) + '" autocomplete="off">';
+      } else if (field.type === 'number') {
+        html += '<input type="number" class="sm-input" id="' + fullId + '" value="' + esc(valStr) + '"';
+        if (field.step != null) html += ' step="' + esc(field.step) + '"';
+        if (field.min != null) html += ' min="' + esc(field.min) + '"';
+        if (field.max != null) html += ' max="' + esc(field.max) + '"';
+        html += ' data-path="' + esc(fullPath) + '" inputmode="decimal" autocomplete="off">';
+      } else if (field.type === 'textarea') {
+        var rows = field.rows || 3;
+        html += '<textarea class="sm-textarea" id="' + fullId + '" data-path="' + esc(fullPath) + '" rows="' + rows + '">' + esc(valStr) + '</textarea>';
+      } else if (field.type === 'select') {
+        html += '<select class="sm-select" id="' + fullId + '" data-path="' + esc(fullPath) + '">';
+        html += '<option value="">— select —</option>';
+        (field.options || []).forEach(function(opt){
+          var sel = (valStr === opt) ? ' selected' : '';
+          html += '<option value="' + esc(opt) + '"' + sel + '>' + esc(opt) + '</option>';
+        });
+        html += '</select>';
+      } else if (field.type === 'nested') {
+        html += renderNested(field, fullPath);
+      } else if (field.type === 'repeating') {
+        html += renderRepeating(field, fullPath);
+      }
+
+      if (field.hint) html += '<p class="sm-hint">' + esc(field.hint) + '</p>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderNested(parentField, parentPath) {
+      var schemaName = parentField.schema;
+      var def = NESTED_SCHEMAS[schemaName];
+      if (!def) return '<p class="sm-hint warn">Unknown nested schema: ' + esc(schemaName) + '</p>';
+
+      var isInvalid = false; // will be updated in renderForm via class
+      var summaryLabel = parentField.label;
+      var open = parentField.required; // required nested cards default-open
+
+      var html = '<details class="sm-nested-card" data-path="' + esc(parentPath) + '" data-invalid="false"' + (open ? ' open' : '') + '>';
+      html += '<summary>';
+      if (parentField.required) html += '<span class="sm-required">*</span> ';
+      else html += '<span class="sm-optional">optional</span> ';
+      html += '<span>' + esc(summaryLabel) + ' <span style="color:#9ca3af;font-weight:400;font-size:12px;">— ' + esc(schemaName) + '</span></span>';
+      html += '</summary>';
+      html += '<div class="sm-nested-body">';
+      def.fields.forEach(function(f){
+        html += renderField(f, parentPath);
+      });
+      html += '</div></details>';
+      return html;
+    }
+
+    function renderRepeating(parentField, parentPath) {
+      var schemaName = parentField.schema;
+      var def = NESTED_SCHEMAS[schemaName];
+      var items = state.data[parentField.id] || [];
+      if (!Array.isArray(items)) items = [];
+
+      var addLabel = parentField.addLabel || '+ 添加项';
+      var itemLabel = parentField.itemLabel || 'Item';
+
+      var html = '<div class="sm-repeating" data-path="' + esc(parentPath) + '">';
+      html += '<button type="button" class="sm-add-btn" data-action="add-repeating" data-field-id="' + esc(parentField.id) + '" data-schema="' + esc(schemaName) + '">' + esc(addLabel) + '</button>';
+      html += '<div class="sm-items-list">';
+
+      for (var i = 0; i < items.length; i++) {
+        var itemPath = parentPath + '.' + i;
+        var summaryText = getItemSummary(items[i], def, schemaName, i + 1);
+        html += '<details class="sm-nested-card" data-path="' + esc(itemPath) + '" data-invalid="false"' + (i === 0 ? ' open' : '') + '>';
+        html += '<summary>';
+        html += '<span class="sm-item-summary">';
+        html += '<span class="sm-item-title">' + esc(itemLabel) + ' #' + (i + 1) + ' — ' + esc(summaryText) + '</span>';
+        html += '</span>';
+        html += '<button type="button" class="sm-del-item" data-action="del-repeating" data-field-id="' + esc(parentField.id) + '" data-index="' + i + '" title="删除">✕</button>';
+        html += '</summary>';
+        html += '<div class="sm-nested-body">';
+        if (def) {
+          def.fields.forEach(function(f){
+            html += renderField(f, itemPath);
+          });
+        }
+        html += '</div></details>';
+      }
+
+      html += '</div></div>';
+      return html;
+    }
+
+    function getItemSummary(item, def, schemaName, idx) {
+      if (!item) return '(empty)';
+      if (schemaName === 'Question') {
+        return (item.questionName || '(no question)').slice(0, 50);
+      }
+      if (schemaName === 'HowToStep') {
+        return (item.name || '(no title)').slice(0, 50);
+      }
+      if (schemaName === 'BreadcrumbItem') {
+        return (item.name || '(no label)').slice(0, 50);
+      }
+      return '#' + idx;
+    }
+
+    // ============================================================
+    // Form renderer
+    // ============================================================
+    function renderForm() {
+      var def = SCHEMA_TYPES[state.type];
+      var required = [];
+      var optional = [];
+      def.fields.forEach(function(f){
+        if (f.required) required.push(f);
+        else optional.push(f);
+      });
+
+      var html = '';
+      if (required.length > 0) {
+        html += '<div class="sm-form-grid">';
+        required.forEach(function(f){
+          var takesFull = (f.type === 'textarea' || f.type === 'nested' || f.type === 'repeating' || f.id === 'headline');
+          html += renderField(f, '').replace('class="sm-field"', takesFull ? 'class="sm-field full"' : 'class="sm-field"');
+        });
+        html += '</div>';
+      }
+      if (optional.length > 0) {
+        html += '<details style="margin-top:14px;border:1px dashed #d1d5db;border-radius:8px;padding:0 14px;background:#fafafa;">';
+        html += '<summary style="cursor:pointer;font-weight:600;color:#374151;padding:10px 0;list-style:none;display:flex;align-items:center;gap:6px;">';
+        html += '<span style="color:#9ca3af;">▸</span><span>可选字段 (' + optional.length + ')</span>';
+        html += '</summary>';
+        html += '<div style="padding-bottom:10px;">';
+        html += '<div class="sm-form-grid">';
+        optional.forEach(function(f){
+          var takesFull = (f.type === 'textarea' || f.type === 'nested' || f.type === 'repeating');
+          html += renderField(f, '').replace('class="sm-field"', takesFull ? 'class="sm-field full"' : 'class="sm-field"');
+        });
+        html += '</div>';
+        html += '</div></details>';
+      }
+      document.getElementById('sm-form-host').innerHTML = html;
+    }
+
+    // ============================================================
+    // Type buttons
+    // ============================================================
+    function renderTypeButtons() {
+      var html = '';
+      Object.keys(SCHEMA_TYPES).forEach(function(key){
+        var def = SCHEMA_TYPES[key];
+        var active = (state.type === key) ? ' active' : '';
+        html += '<button type="button" class="sm-type-btn' + active + '" data-action="select-type" data-type="' + esc(key) + '">' + esc(def.icon) + ' ' + esc(def.label) + '</button>';
+      });
+      document.getElementById('sm-type-row').innerHTML = html;
+      document.getElementById('sm-type-desc').textContent = SCHEMA_TYPES[state.type].description;
+    }
+
+    // ============================================================
+    // JSON builder — schema-specific
+    // ============================================================
+    function buildArticleOutput(d) {
+      var out = { '@context': 'https://schema.org', '@type': 'Article' };
+      if (d.headline) out.headline = d.headline;
+      var imgs = multilineToArray(d.image);
+      if (imgs) out.image = imgs;
+      if (d.datePublished) out.datePublished = d.datePublished;
+      if (d.dateModified) out.dateModified = d.dateModified;
+      if (d.description) out.description = d.description;
+      if (d.author && (d.author.name || d.author.url)) {
+        out.author = { '@type': 'Person' };
+        if (d.author.name) out.author.name = d.author.name;
+        if (d.author.url) out.author.url = d.author.url;
+      }
+      if (d.publisher && (d.publisher.name || (d.publisher.logo && d.publisher.logo.url))) {
+        out.publisher = { '@type': 'Organization' };
+        if (d.publisher.name) out.publisher.name = d.publisher.name;
+        if (d.publisher.logo && (d.publisher.logo.url || d.publisher.logo.width || d.publisher.logo.height)) {
+          out.publisher.logo = { '@type': 'ImageObject' };
+          if (d.publisher.logo.url) out.publisher.logo.url = d.publisher.logo.url;
+          if (d.publisher.logo.width) out.publisher.logo.width = parseInt(d.publisher.logo.width, 10) || d.publisher.logo.width;
+          if (d.publisher.logo.height) out.publisher.logo.height = parseInt(d.publisher.logo.height, 10) || d.publisher.logo.height;
+        }
+      }
+      if (d.mainEntityOfPage) out.mainEntityOfPage = d.mainEntityOfPage;
+      return out;
+    }
+
+    function buildProductOutput(d) {
+      var out = { '@context': 'https://schema.org', '@type': 'Product' };
+      if (d.name) out.name = d.name;
+      var imgs = multilineToArray(d.image);
+      if (imgs) out.image = imgs;
+      if (d.description) out.description = d.description;
+      if (d.sku) out.sku = d.sku;
+      if (d.brand && d.brand.name) out.brand = { '@type': 'Brand', name: d.brand.name };
+      if (d.offers && (d.offers.price || d.offers.priceCurrency || d.offers.availability)) {
+        out.offers = { '@type': 'Offer' };
+        if (d.offers.price) out.offers.price = parseFloat(d.offers.price) || d.offers.price;
+        if (d.offers.priceCurrency) out.offers.priceCurrency = d.offers.priceCurrency;
+        if (d.offers.availability) out.offers.availability = 'https://schema.org/' + d.offers.availability;
+        if (d.offers.url) out.offers.url = d.offers.url;
+        if (d.offers.priceValidUntil) out.offers.priceValidUntil = d.offers.priceValidUntil;
+      }
+      if (d.aggregateRating && (d.aggregateRating.ratingValue || d.aggregateRating.reviewCount)) {
+        out.aggregateRating = { '@type': 'AggregateRating' };
+        if (d.aggregateRating.ratingValue) out.aggregateRating.ratingValue = parseFloat(d.aggregateRating.ratingValue) || d.aggregateRating.ratingValue;
+        if (d.aggregateRating.reviewCount) out.aggregateRating.reviewCount = parseInt(d.aggregateRating.reviewCount, 10) || d.aggregateRating.reviewCount;
+        if (d.aggregateRating.bestRating) out.aggregateRating.bestRating = parseFloat(d.aggregateRating.bestRating) || d.aggregateRating.bestRating;
+        if (d.aggregateRating.worstRating) out.aggregateRating.worstRating = parseFloat(d.aggregateRating.worstRating) || d.aggregateRating.worstRating;
+      }
+      return out;
+    }
+
+    function buildFAQOutput(d) {
+      var items = d.faqs || [];
+      var questions = [];
+      items.forEach(function(it){
+        if (!it || (!it.questionName && !it.acceptedAnswerText)) return;
+        var q = { '@type': 'Question' };
+        if (it.questionName) q.name = it.questionName;
+        if (it.acceptedAnswerText) {
+          q.acceptedAnswer = { '@type': 'Answer', text: it.acceptedAnswerText };
+        }
+        questions.push(q);
+      });
+      var out = { '@context': 'https://schema.org', '@type': 'FAQPage' };
+      if (questions.length > 0) out.mainEntity = questions;
+      return out;
+    }
+
+    function buildHowToOutput(d) {
+      var out = { '@context': 'https://schema.org', '@type': 'HowTo' };
+      if (d.name) out.name = d.name;
+      if (d.description) out.description = d.description;
+      if (d.totalTime) out.totalTime = d.totalTime;
+      if (d.estimatedCost) {
+        var cost = parseFloat(d.estimatedCost);
+        out.estimatedCost = isNaN(cost) ? d.estimatedCost : { '@type': 'MonetaryAmount', currency: 'USD', value: cost };
+      }
+      var items = d.steps || [];
+      var steps = [];
+      items.forEach(function(it){
+        if (!it || (!it.name && !it.text)) return;
+        var s = { '@type': 'HowToStep' };
+        if (it.name) s.name = it.name;
+        if (it.text) s.text = it.text;
+        if (it.image) s.image = it.image;
+        steps.push(s);
+      });
+      if (steps.length > 0) out.step = steps;
+      return out;
+    }
+
+    function buildLocalBusinessOutput(d) {
+      var out = { '@context': 'https://schema.org', '@type': 'LocalBusiness' };
+      if (d.name) out.name = d.name;
+      if (d.image) out.image = d.image;
+      if (d.telephone) out.telephone = d.telephone;
+      if (d.url) out.url = d.url;
+      if (d.address && (d.address.streetAddress || d.address.addressLocality)) {
+        out.address = { '@type': 'PostalAddress' };
+        if (d.address.streetAddress) out.address.streetAddress = d.address.streetAddress;
+        if (d.address.addressLocality) out.address.addressLocality = d.address.addressLocality;
+        if (d.address.addressRegion) out.address.addressRegion = d.address.addressRegion;
+        if (d.address.postalCode) out.address.postalCode = d.address.postalCode;
+        if (d.address.addressCountry) out.address.addressCountry = d.address.addressCountry;
+      }
+      var hours = parseOpeningHours(d.openingHours);
+      if (hours) out.openingHoursSpecification = hours;
+      if (d.priceRange) out.priceRange = d.priceRange;
+      if (d.geo && (d.geo.latitude || d.geo.longitude)) {
+        out.geo = { '@type': 'GeoCoordinates' };
+        if (d.geo.latitude) out.geo.latitude = parseFloat(d.geo.latitude) || d.geo.latitude;
+        if (d.geo.longitude) out.geo.longitude = parseFloat(d.geo.longitude) || d.geo.longitude;
+      }
+      return out;
+    }
+
+    function buildBreadcrumbOutput(d) {
+      var items = d.items || [];
+      var list = [];
+      items.forEach(function(it, idx){
+        if (!it || (!it.name && !it.item)) return;
+        var entry = { '@type': 'ListItem', position: idx + 1 };
+        if (it.name) entry.name = it.name;
+        if (it.item) entry.item = it.item;
+        list.push(entry);
+      });
+      var out = { '@context': 'https://schema.org', '@type': 'BreadcrumbList' };
+      if (list.length > 0) out.itemListElement = list;
+      return out;
+    }
+
+    function buildOutput() {
+      var d = state.data || {};
+      switch (state.type) {
+        case 'Article':        return buildArticleOutput(d);
+        case 'Product':        return buildProductOutput(d);
+        case 'FAQ':            return buildFAQOutput(d);
+        case 'HowTo':          return buildHowToOutput(d);
+        case 'LocalBusiness':  return buildLocalBusinessOutput(d);
+        case 'BreadcrumbList': return buildBreadcrumbOutput(d);
+        default:               return { '@context': 'https://schema.org', '@type': state.type };
+      }
+    }
+
+    // ============================================================
+    // JSON syntax highlighter
+    // ============================================================
+    function highlightJson(jsonStr) {
+      return esc(jsonStr)
+        .replace(/(&quot;@[a-zA-Z][a-zA-Z0-9_]*&quot;)(\s*:\s*)/g, '<span class="sm-json-tag">$1</span>$2')
+        .replace(/(&quot;(?:@?[a-zA-Z][a-zA-Z0-9_]*)&quot;)(\s*:\s*)/g, '<span class="sm-json-key">$1</span>$2')
+        .replace(/:\s*(&quot;(?:[^&]|&(?!quot;))*&quot;)/g, ': <span class="sm-json-string">$1</span>')
+        .replace(/:\s*(-?\d+(?:\.\d+)?)\b/g, ': <span class="sm-json-number">$1</span>')
+        .replace(/:\s*(true|false|null)\b/g, ': <span class="sm-json-bool">$1</span>');
+    }
+
+    // ============================================================
+    // Validation
+    // ============================================================
+    function validateField(field, value, path, errors) {
+      if (field.required && isEmpty(value)) {
+        errors.push({ level: 'error', msg: field.label + ' (必填)' });
+      }
+      if (!isEmpty(value)) {
+        if ((field.id === 'datePublished' || field.id === 'dateModified' || field.id === 'dateModified' || /date/i.test(field.id)) && typeof value === 'string' && !isValidISO8601(value)) {
+          errors.push({ level: 'error', msg: field.label + ' — 日期格式需 ISO 8601 (例如 2026-07-19T08:00:00+08:00)' });
+        }
+        if ((field.id === 'url' || field.id === 'image' || /[uU]rl/i.test(field.id) || field.id === 'mainEntityOfPage') && typeof value === 'string' && !isValidUrl(value)) {
+          errors.push({ level: 'error', msg: field.label + ' — URL 必须以 http:// 或 https:// 开头' });
+        }
+        if (field.type === 'number' && !isPositiveNumber(value)) {
+          errors.push({ level: 'error', msg: field.label + ' — 必须为正数' });
+        }
+        if (field.id === 'ratingValue' && (parseFloat(value) < 0 || parseFloat(value) > 5)) {
+          errors.push({ level: 'error', msg: field.label + ' — 必须在 0-5 之间' });
+        }
+        if (field.id === 'latitude' && (parseFloat(value) < -90 || parseFloat(value) > 90)) {
+          errors.push({ level: 'error', msg: field.label + ' — 范围 -90 到 90' });
+        }
+        if (field.id === 'longitude' && (parseFloat(value) < -180 || parseFloat(value) > 180)) {
+          errors.push({ level: 'error', msg: field.label + ' — 范围 -180 到 180' });
+        }
+      }
+    }
+
+    function validateNested(field, value, path, errors) {
+      var schemaName = field.schema;
+      var def = NESTED_SCHEMAS[schemaName];
+      if (!def) return;
+      def.fields.forEach(function(nf){
+        var subPath = path + '.' + nf.id;
+        var subVal = getNestedValue(value || {}, nf.id);
+        validateField(nf, subVal, subPath, errors);
+      });
+    }
+
+    function validateRepeating(field, value, path, errors) {
+      var items = Array.isArray(value) ? value : [];
+      if (field.required && items.length === 0) {
+        errors.push({ level: 'error', msg: field.label + ' — 至少需要 1 项' });
+      }
+      if (field.minItems && items.length < field.minItems) {
+        errors.push({ level: 'error', msg: field.label + ' — 至少需要 ' + field.minItems + ' 项(当前 ' + items.length + ')' });
+      }
+      var schemaName = field.schema;
+      var def = NESTED_SCHEMAS[schemaName];
+      if (def) {
+        items.forEach(function(item, idx){
+          def.fields.forEach(function(nf){
+            var subPath = path + '.' + idx + '.' + nf.id;
+            var subVal = item ? item[nf.id] : undefined;
+            validateField(nf, subVal, subPath, errors);
+          });
+        });
+      }
+    }
+
+    function validateState() {
+      var def = SCHEMA_TYPES[state.type];
+      var errors = [];
+      def.fields.forEach(function(f){
+        var val = getNestedValue(state.data, f.id);
+        if (f.type === 'nested') {
+          validateNested(f, val, f.id, errors);
+          if (f.required && isEmpty(val)) errors.push({ level: 'error', msg: f.label + ' (必填,需展开填写嵌套字段)' });
+        } else if (f.type === 'repeating') {
+          validateRepeating(f, val, f.id, errors);
+        } else {
+          validateField(f, val, f.id, errors);
+        }
+      });
+      // warnings (optional but recommended)
+      var warns = [];
+      if (state.type === 'Article') {
+        if (state.data.publisher && state.data.publisher.logo) {
+          var logo = state.data.publisher.logo;
+          if (!logo.width || !logo.height) warns.push({ msg: 'publisher.logo 推荐填写 width / height(影响 Google 富媒体展示)' });
+        }
+      }
+      if (state.type === 'Product' && state.data.offers) {
+        if (!state.data.offers.url) warns.push({ msg: 'offers.url 推荐填写(影响 Buy 按钮跳转)' });
+      }
+      return { errors: errors, warnings: warns };
+    }
+
+    function renderValidation() {
+      var v = validateState();
+      var row = document.getElementById('sm-validation-row');
+      var list = document.getElementById('sm-validation-list');
+
+      var badgeHtml = '';
+      var errCount = v.errors.length;
+      var warnCount = v.warnings.length;
+
+      if (errCount === 0) {
+        badgeHtml += '<span class="sm-validation-badge pass">✓ 必填字段全部填写</span>';
+      } else {
+        badgeHtml += '<span class="sm-validation-badge fail">✗ ' + errCount + ' 项必填缺失/错误</span>';
+      }
+      if (warnCount > 0) {
+        badgeHtml += '<span class="sm-validation-badge warn">⚠ ' + warnCount + ' 项建议优化</span>';
+      } else if (errCount === 0) {
+        badgeHtml += '<span class="sm-validation-badge pass">✓ 格式校验通过</span>';
+      }
+
+      row.innerHTML = badgeHtml;
+
+      var listHtml = '';
+      v.errors.forEach(function(e){
+        listHtml += '<li class="error">✗ ' + esc(e.msg) + '</li>';
+      });
+      v.warnings.forEach(function(w){
+        listHtml += '<li class="warn">⚠ ' + esc(w.msg) + '</li>';
+      });
+      list.innerHTML = listHtml || '<li style="color:#16a34a;">所有校验通过 — 可以复制 JSON-LD。</li>';
+
+      // Disable copy button on errors
+      var copyBtn = document.getElementById('sm-copy-btn');
+      var dlBtn = document.getElementById('sm-download-btn');
+      if (errCount > 0) {
+        copyBtn.disabled = true;
+        dlBtn.disabled = true;
+        copyBtn.title = '请先修复必填字段';
+        dlBtn.title = '请先修复必填字段';
+      } else {
+        copyBtn.disabled = false;
+        dlBtn.disabled = false;
+        copyBtn.title = '';
+        dlBtn.title = '';
+      }
+    }
+
+    // ============================================================
+    // Preview
+    // ============================================================
+    function updatePreview() {
+      var out = buildOutput();
+      var jsonStr;
+      try { jsonStr = JSON.stringify(out, null, 2); }
+      catch(e) { jsonStr = '/* Error building JSON-LD: ' + e.message + ' */'; }
+      document.getElementById('sm-json-preview').innerHTML = highlightJson(jsonStr);
+    }
+
+    // ============================================================
+    // Loading samples
+    // ============================================================
+    function loadSample(type) {
+      var def = SCHEMA_TYPES[type];
+      if (def && def.sample) {
+        state.data = deepClone(def.sample);
+      } else {
+        state.data = {};
+      }
+    }
+
+    // ============================================================
+    // Toast
+    // ============================================================
+    var toastTimer = null;
+    function showToast(msg, isErr) {
+      var t = document.getElementById('sm-toast');
+      t.textContent = msg;
+      t.style.background = isErr ? '#dc2626' : '#16a34a';
+      t.style.opacity = '1';
+      t.style.transform = 'translateX(-50%) translateY(-8px)';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(-50%)';
+      }, 1800);
+    }
+
+    // ============================================================
+    // Clipboard
+    // ============================================================
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function(resolve, reject){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) resolve(); else reject(new Error('execCommand failed'));
+        } catch (e) {
+          document.body.removeChild(ta);
+          reject(e);
+        }
+      });
+    }
+
+    function downloadFile(text, filename) {
+      var blob = new Blob([text], { type: 'application/ld+json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function buildPlainJson() {
+      var out = buildOutput();
+      try { return JSON.stringify(out, null, 2); }
+      catch(e) { return ''; }
+    }
+
+    function buildScriptTag() {
+      var json = buildPlainJson();
+      return '<script type="application/ld+json">\n' + json + '\n<\/script>';
+    }
+
+    // ============================================================
+    // Event delegation
+    // ============================================================
+    document.addEventListener('click', function(e){
+      var target = e.target;
+      var action = target.getAttribute('data-action');
+      if (!action) return;
+
+      if (action === 'select-type') {
+        var newType = target.getAttribute('data-type');
+        if (newType === state.type) return;
+        if (!confirm('切换类型会重置当前表单(已填数据将丢失)。继续?')) return;
+        state.type = newType;
+        loadSample(newType);
+        renderTypeButtons();
+        renderForm();
+        renderValidation();
+        updatePreview();
+        return;
+      }
+
+      if (action === 'add-repeating') {
+        e.preventDefault();
+        var fieldId = target.getAttribute('data-field-id');
+        var schemaName = target.getAttribute('data-schema');
+        if (!state.data[fieldId]) state.data[fieldId] = [];
+        var def = NESTED_SCHEMAS[schemaName];
+        var emptyItem = {};
+        if (def && def.fields) {
+          def.fields.forEach(function(f){
+            if (f.default != null) emptyItem[f.id] = f.default;
+          });
+        }
+        state.data[fieldId].push(emptyItem);
+        renderForm();
+        renderValidation();
+        updatePreview();
+        return;
+      }
+
+      if (action === 'del-repeating') {
+        e.preventDefault();
+        var fieldId2 = target.getAttribute('data-field-id');
+        var idx = parseInt(target.getAttribute('data-index'), 10);
+        if (!state.data[fieldId2] || !state.data[fieldId2][idx]) return;
+        state.data[fieldId2].splice(idx, 1);
+        renderForm();
+        renderValidation();
+        updatePreview();
+        return;
+      }
+    });
+
+    document.addEventListener('input', function(e){
+      var target = e.target;
+      var path = target.getAttribute('data-path');
+      if (!path) return;
+      var val = target.value;
+      setNestedValue(state.data, path, val);
+      renderValidation();
+      updatePreview();
+    });
+
+    document.addEventListener('change', function(e){
+      var target = e.target;
+      var path = target.getAttribute('data-path');
+      if (!path) return;
+      var val = target.value;
+      setNestedValue(state.data, path, val);
+      renderValidation();
+      updatePreview();
+    });
+
+    document.getElementById('sm-copy-btn').addEventListener('click', function(){
+      var txt = buildScriptTag();
+      copyText(txt).then(function(){
+        var btn = document.getElementById('sm-copy-btn');
+        var orig = btn.textContent;
+        btn.textContent = '✓ 已复制 <script>';
+        btn.classList.add('success-flash');
+        setTimeout(function(){
+          btn.textContent = orig;
+          btn.classList.remove('success-flash');
+        }, 1400);
+        showToast('已复制 (含 <script> 标签)');
+      }).catch(function(){
+        showToast('复制失败,请手动选择文本', true);
+      });
+    });
+
+    document.getElementById('sm-download-btn').addEventListener('click', function(){
+      var json = buildPlainJson();
+      var name = state.type.toLowerCase() + '-schema.jsonld';
+      downloadFile(json, name);
+      showToast('已下载 ' + name);
+    });
+
+    // ============================================================
+    // Init
+    // ============================================================
+    function init() {
+      loadSample(state.type);
+      renderTypeButtons();
+      renderForm();
+      renderValidation();
+      updatePreview();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</div>
