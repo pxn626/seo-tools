@@ -1,0 +1,732 @@
+<div class="tool-container" id="md-tool">
+  <style>
+    /* === Tool container === */
+    #md-tool { max-width: 920px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    #md-tool .md-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 16px; }
+    #md-tool .md-section-title { font-size: 16px; font-weight: 700; color: #1f2937; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
+    #md-tool .md-section-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 13px; font-weight: 700; }
+    #md-tool .md-hint { font-size: 12px; color: #6b7280; margin: 0 0 12px 0; line-height: 1.5; }
+
+    /* === Section 1 — Input === */
+    #md-tool label { display: block; font-size: 14px; font-weight: 600; color: #374151; margin: 12px 0 4px 0; }
+    #md-tool .md-input,
+    #md-tool .md-textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; box-sizing: border-box; font-family: inherit; }
+    #md-tool .md-input:focus,
+    #md-tool .md-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    #md-tool .md-textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+    #md-tool .md-presets { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #md-tool .md-preset-label { font-size: 13px; color: #6b7280; margin-right: 4px; }
+    #md-tool .md-preset { padding: 6px 12px; border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 999px; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+    #md-tool .md-preset:hover { border-color: #2563eb; color: #2563eb; }
+    #md-tool .md-preset.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    #md-tool .md-preset.md-preset-test { border-color: #fca5a5; color: #b91c1c; }
+    #md-tool .md-preset.md-preset-test:hover { background: #fef2f2; border-color: #b91c1c; color: #b91c1c; }
+    #md-tool .md-preset.md-preset-test.active { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+
+    /* === Section 2 — Real-time Meter === */
+    #md-tool .md-meter { padding: 16px; border-radius: 10px; transition: background 0.2s, border-color 0.2s; border: 1px solid transparent; }
+    #md-tool .md-meter.green { background: #f0fdf4; border-color: #86efac; }
+    #md-tool .md-meter.orange { background: #fff7ed; border-color: #fdba74; }
+    #md-tool .md-meter.red { background: #fef2f2; border-color: #fca5a5; }
+    #md-tool .md-stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,0.06); }
+    #md-tool .md-stat-row:last-of-type { border-bottom: none; }
+    #md-tool .md-stat-label { color: #475569; font-size: 14px; }
+    #md-tool .md-stat-val { font-weight: 700; font-size: 15px; }
+    #md-tool .md-meter.green .md-stat-val { color: #15803d; }
+    #md-tool .md-meter.orange .md-stat-val { color: #c2410c; }
+    #md-tool .md-meter.red .md-stat-val { color: #b91c1c; }
+    #md-tool .md-bar { margin-top: 14px; }
+    #md-tool .md-bar-track { width: 100%; height: 8px; background: rgba(0,0,0,0.06); border-radius: 4px; overflow: hidden; }
+    #md-tool .md-bar-fill { height: 100%; border-radius: 4px; transition: width 0.2s, background 0.2s; }
+    #md-tool .md-meter.green .md-bar-fill { background: #22c55e; }
+    #md-tool .md-meter.orange .md-bar-fill { background: #f97316; }
+    #md-tool .md-meter.red .md-bar-fill { background: #ef4444; }
+    #md-tool .md-bar-mark { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; margin-top: 4px; }
+    #md-tool .md-msg { margin-top: 14px; font-size: 14px; font-weight: 600; }
+    #md-tool .md-meter.green .md-msg { color: #15803d; }
+    #md-tool .md-meter.orange .md-msg { color: #c2410c; }
+    #md-tool .md-meter.red .md-msg { color: #b91c1c; }
+
+    /* === Section 3 — SEO Score === */
+    #md-tool .md-score-list { display: flex; flex-direction: column; gap: 10px; }
+    #md-tool .md-score-item { display: grid; grid-template-columns: 24px 100px 80px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,0.06); }
+    #md-tool .md-score-item:last-child { border-bottom: none; }
+    #md-tool .md-score-icon { font-size: 18px; text-align: center; line-height: 1; }
+    #md-tool .md-score-label { font-weight: 600; color: #374151; font-size: 14px; }
+    #md-tool .md-score-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; text-align: center; }
+    #md-tool .md-score-badge.pass { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    #md-tool .md-score-badge.warn { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+    #md-tool .md-score-badge.fail { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+    #md-tool .md-score-badge.skip { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+    #md-tool .md-score-explain { color: #6b7280; font-size: 12px; line-height: 1.4; }
+    #md-tool .md-total { margin-top: 16px; padding: 12px 16px; border-radius: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid transparent; }
+    #md-tool .md-total.pass { background: #f0fdf4; border-color: #86efac; }
+    #md-tool .md-total.warn { background: #fff7ed; border-color: #fdba74; }
+    #md-tool .md-total.fail { background: #fef2f2; border-color: #fca5a5; }
+    #md-tool .md-total-label { font-weight: 600; color: #374151; font-size: 15px; }
+    #md-tool .md-total-val { font-weight: 800; font-size: 20px; }
+    #md-tool .md-total.pass .md-total-val { color: #15803d; }
+    #md-tool .md-total.warn .md-total-val { color: #c2410c; }
+    #md-tool .md-total.fail .md-total-val { color: #b91c1c; }
+    #md-tool .md-total-grade { font-weight: 600; font-size: 14px; margin-left: auto; }
+    #md-tool .md-total.pass .md-total-grade { color: #15803d; }
+    #md-tool .md-total.warn .md-total-grade { color: #c2410c; }
+    #md-tool .md-total.fail .md-total-grade { color: #b91c1c; }
+
+    /* === Section 4 — SERP preview + actions === */
+    #md-tool .md-serp-preview { padding: 16px; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 16px; background: #fff; }
+    #md-tool .md-serp-url { font-size: 13px; color: #5f6368; margin-bottom: 4px; line-height: 1.3; word-break: break-all; }
+    #md-tool .md-serp-title { font-size: 18px; color: #1a0dab; line-height: 1.3; margin-bottom: 4px; font-family: arial, sans-serif; }
+    #md-tool .md-serp-desc { font-size: 14px; color: #4d5156; line-height: 1.58; word-wrap: break-word; font-family: arial, sans-serif; }
+    #md-tool .md-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #md-tool .md-btn { padding: 10px 18px; border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+    #md-tool .md-btn:hover { border-color: #2563eb; color: #2563eb; }
+    #md-tool .md-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    #md-tool .md-btn.primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    #md-tool .md-btn.success-flash { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+    /* Toast */
+    #md-tool .md-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 9999; }
+    #md-tool .md-toast.error { background: #b91c1c; }
+    #md-tool .md-toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      #md-tool .md-score-item { grid-template-columns: 24px 1fr; gap: 6px; row-gap: 4px; }
+      #md-tool .md-score-item .md-score-badge { grid-column: 2; justify-self: start; }
+      #md-tool .md-score-item .md-score-explain { grid-column: 2; }
+      #md-tool .md-bar-mark { font-size: 10px; }
+      #md-tool .md-actions .md-btn { flex: 1; min-width: 100px; justify-content: center; }
+    }
+
+    /* Dark mode */
+    @media (prefers-color-scheme: dark) {
+      #md-tool .md-card { background: #1e293b; border-color: #334155; }
+      #md-tool .md-section-title,
+      #md-tool .md-stat-label,
+      #md-tool label { color: #cbd5e1; }
+      #md-tool .md-hint { color: #94a3b8; }
+      #md-tool .md-input,
+      #md-tool .md-textarea { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+      #md-tool .md-preset { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #md-tool .md-preset:hover { border-color: #60a5fa; color: #60a5fa; }
+      #md-tool .md-preset.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+      #md-tool .md-preset.md-preset-test { border-color: #7f1d1d; color: #fca5a5; background: #1e293b; }
+      #md-tool .md-meter.green { background: #052e16; border-color: #14532d; }
+      #md-tool .md-meter.orange { background: #431407; border-color: #7c2d12; }
+      #md-tool .md-meter.red { background: #450a0a; border-color: #7f1d1d; }
+      #md-tool .md-meter.green .md-stat-val,
+      #md-tool .md-meter.green .md-msg { color: #86efac; }
+      #md-tool .md-meter.orange .md-stat-val,
+      #md-tool .md-meter.orange .md-msg { color: #fdba74; }
+      #md-tool .md-meter.red .md-stat-val,
+      #md-tool .md-meter.red .md-msg { color: #fca5a5; }
+      #md-tool .md-stat-row { border-bottom-color: rgba(255,255,255,0.06); }
+      #md-tool .md-score-label { color: #cbd5e1; }
+      #md-tool .md-score-explain { color: #94a3b8; }
+      #md-tool .md-score-badge.pass { background: #052e16; color: #86efac; border-color: #14532d; }
+      #md-tool .md-score-badge.warn { background: #431407; color: #fdba74; border-color: #7c2d12; }
+      #md-tool .md-score-badge.fail { background: #450a0a; color: #fca5a5; border-color: #7f1d1d; }
+      #md-tool .md-score-badge.skip { background: #0f172a; color: #94a3b8; border-color: #334155; }
+      #md-tool .md-total.pass { background: #052e16; border-color: #14532d; }
+      #md-tool .md-total.warn { background: #431407; border-color: #7c2d12; }
+      #md-tool .md-total.fail { background: #450a0a; border-color: #7f1d1d; }
+      #md-tool .md-total-label { color: #cbd5e1; }
+      #md-tool .md-total.pass .md-total-val,
+      #md-tool .md-total.pass .md-total-grade { color: #86efac; }
+      #md-tool .md-total.warn .md-total-val,
+      #md-tool .md-total.warn .md-total-grade { color: #fdba74; }
+      #md-tool .md-total.fail .md-total-val,
+      #md-tool .md-total.fail .md-total-grade { color: #fca5a5; }
+      #md-tool .md-serp-preview { background: #1e293b; border-color: #334155; }
+      #md-tool .md-serp-url { color: #9aa0a6; }
+      #md-tool .md-serp-title { color: #8ab4f8; }
+      #md-tool .md-serp-desc { color: #b1b3b4; }
+      #md-tool .md-btn { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #md-tool .md-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+      #md-tool .md-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+      #md-tool .md-btn.primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    }
+  </style>
+
+  <!-- ============ Section 1 — Input ============ -->
+  <div class="md-card">
+    <div class="md-section-title"><span class="md-section-num">1</span> 输入 Meta Description</div>
+    <p class="md-hint">Google SERP 桌面端截断阈值 ≈ 580px(约 160 字符),移动端 ≈ 920px。建议 50-160 字符。</p>
+
+    <label for="md-keyword">Target Keyword (optional)</label>
+    <input type="text" class="md-input" id="md-keyword" placeholder="例如:SEO blog posts" autocomplete="off">
+
+    <label for="md-textarea">Meta Description</label>
+    <textarea class="md-textarea" id="md-textarea" rows="5" placeholder="输入你的 meta description..."></textarea>
+
+    <label for="md-title">Page Title (optional, for uniqueness check)</label>
+    <input type="text" class="md-input" id="md-title" placeholder="例如:How to Write SEO Blog Posts in 2026" autocomplete="off">
+
+    <div class="md-presets">
+      <span class="md-preset-label">Presets:</span>
+      <button type="button" class="md-preset" data-preset="blog">📝 Blog Post</button>
+      <button type="button" class="md-preset" data-preset="ecommerce">🛒 Ecommerce</button>
+      <button type="button" class="md-preset" data-preset="local">📍 Local Service</button>
+      <button type="button" class="md-preset" data-preset="faq">❓ FAQ Page</button>
+      <button type="button" class="md-preset" data-preset="landing">🚀 Landing Page</button>
+      <button type="button" class="md-preset md-preset-test" data-preset="spam">🧪 Spam (test)</button>
+    </div>
+  </div>
+
+  <!-- ============ Section 2 — Real-time Stats ============ -->
+  <div class="md-card">
+    <div class="md-section-title"><span class="md-section-num">2</span> 实时统计</div>
+
+    <div class="md-meter green" id="md-meter">
+      <div class="md-stat-row">
+        <span class="md-stat-label">字符数 (Unicode)</span>
+        <span class="md-stat-val" id="md-chars">0</span>
+      </div>
+      <div class="md-stat-row">
+        <span class="md-stat-label">像素宽度 (估算)</span>
+        <span class="md-stat-val" id="md-pixels">0 px</span>
+      </div>
+      <div class="md-stat-row">
+        <span class="md-stat-label">桌面端截断阈值</span>
+        <span class="md-stat-val">580 px (Google SERP)</span>
+      </div>
+      <div class="md-stat-row">
+        <span class="md-stat-label">移动端截断阈值</span>
+        <span class="md-stat-val">920 px (Google SERP)</span>
+      </div>
+
+      <div class="md-bar">
+        <div class="md-bar-track"><div class="md-bar-fill" id="md-fill" style="width:0%"></div></div>
+        <div class="md-bar-mark">
+          <span>0</span><span>155 (soft)</span><span>160 (hard)</span><span>920 (mobile)</span>
+        </div>
+      </div>
+
+      <div class="md-msg" id="md-msg">✓ 安全区间</div>
+    </div>
+  </div>
+
+  <!-- ============ Section 3 — SEO Score ============ -->
+  <div class="md-card">
+    <div class="md-section-title"><span class="md-section-num">3</span> SEO 评分</div>
+
+    <div class="md-score-list" id="md-score-list">
+      <div class="md-score-item">
+        <span class="md-score-icon">📏</span>
+        <span class="md-score-label">Length</span>
+        <span class="md-score-badge pass" id="md-score-length">25/25</span>
+        <span class="md-score-explain" id="md-explain-length">50–160 chars optimal</span>
+      </div>
+      <div class="md-score-item">
+        <span class="md-score-icon">🔑</span>
+        <span class="md-score-label">Keyword</span>
+        <span class="md-score-badge skip" id="md-score-keyword">skip</span>
+        <span class="md-score-explain" id="md-explain-keyword">Target keyword in first 100 chars</span>
+      </div>
+      <div class="md-score-item">
+        <span class="md-score-icon">⚡</span>
+        <span class="md-score-label">CTA</span>
+        <span class="md-score-badge fail" id="md-score-cta">0/20</span>
+        <span class="md-score-explain" id="md-explain-cta">Action verb detected (Learn / Get / Try …)</span>
+      </div>
+      <div class="md-score-item">
+        <span class="md-score-icon">🆔</span>
+        <span class="md-score-label">Unique</span>
+        <span class="md-score-badge skip" id="md-score-unique">skip</span>
+        <span class="md-score-explain" id="md-explain-unique">Differs from page title</span>
+      </div>
+      <div class="md-score-item">
+        <span class="md-score-icon">🔡</span>
+        <span class="md-score-label">No Caps</span>
+        <span class="md-score-badge pass" id="md-score-caps">15/15</span>
+        <span class="md-score-explain" id="md-explain-caps">Uppercase ratio &lt; 30%</span>
+      </div>
+    </div>
+
+    <div class="md-total pass" id="md-total">
+      <span class="md-total-label">Total Score:</span>
+      <span class="md-total-val" id="md-total-val">40/55</span>
+      <span class="md-total-grade" id="md-total-grade">✅ EXCELLENT</span>
+    </div>
+  </div>
+
+  <!-- ============ Section 4 — SERP Preview + Actions ============ -->
+  <div class="md-card">
+    <div class="md-section-title"><span class="md-section-num">4</span> SERP 预览 + 操作</div>
+
+    <div class="md-serp-preview" id="md-serp-preview">
+      <div class="md-serp-url" id="md-serp-url">https://example.com › page</div>
+      <div class="md-serp-title" id="md-serp-title">Your Page Title Will Appear Here</div>
+      <div class="md-serp-desc" id="md-serp-desc">Your meta description will appear here. Add it to see how it looks in Google search results.</div>
+    </div>
+
+    <div class="md-actions">
+      <button type="button" class="md-btn primary" id="md-copy-btn">📋 Copy Description</button>
+      <button type="button" class="md-btn" id="md-download-btn">⬇ Download .txt</button>
+      <button type="button" class="md-btn" id="md-reset-btn">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div class="md-toast" id="md-toast"></div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    /* ===== Constants ===== */
+    var SCORING_RULES = {
+      length:  { weight: 25, label: 'Length',  icon: '📏' },
+      keyword: { weight: 25, label: 'Keyword', icon: '🔑' },
+      cta:     { weight: 20, label: 'CTA',     icon: '⚡' },
+      unique:  { weight: 15, label: 'Unique',  icon: '🆔' },
+      caps:    { weight: 15, label: 'No Caps', icon: '🔡' }
+    };
+
+    /* 29 verbs — see plan §5.3 (plan claimed 28 but actual list has 29 entries) */
+    var CTA_VERBS = [
+      'Learn', 'Discover', 'Get', 'Try', 'Buy', 'Find', 'Read', 'Explore',
+      'Compare', 'Shop', 'Save', 'Download', 'Subscribe', 'Sign up', 'Register',
+      'Join', 'Start', 'Master', 'Boost', 'Increase', 'Improve', 'Build',
+      'Create', 'Make', 'Win', 'Earn', 'Unlock', 'Achieve', 'Order'
+    ];
+
+    var PRESETS = [
+      {
+        id: 'blog',
+        icon: '📝', label: 'Blog Post',
+        keyword: 'SEO blog posts',
+        description: 'Learn the proven framework for SEO blog posts that rank on Google in 2026. Covers keyword research and on-page tactics. Step-by-step guide with real examples.',
+        title: 'How to Write SEO Blog Posts in 2026 — Complete Guide'
+      },
+      {
+        id: 'ecommerce',
+        icon: '🛒', label: 'Ecommerce',
+        keyword: 'wireless earbuds',
+        description: 'Buy wireless earbuds with active noise cancellation. Free shipping over $50+. Compare Sony, Bose, Apple — 30-day money-back guarantee. Order now.',
+        title: 'Best Wireless Earbuds 2026 — Top 10 Reviewed'
+      },
+      {
+        id: 'local',
+        icon: '📍', label: 'Local Service',
+        keyword: 'plumber in San Francisco',
+        description: 'Need a plumber in San Francisco? Call (415) 555-1234 for 24/7 emergency plumbing at 123 Main St. Free estimates, licensed & insured.',
+        title: "Joe's Plumbing — 24/7 Emergency Plumber in San Francisco"
+      },
+      {
+        id: 'faq',
+        icon: '❓', label: 'FAQ Page',
+        keyword: 'common SEO questions',
+        description: 'Get answers to the most common SEO questions — meta tags, schema markup, backlinks, and Core Web Vitals. Written by SEO experts with 10+ years of real-world experience.',
+        title: 'SEO FAQ — 50 Common Questions Answered'
+      },
+      {
+        id: 'landing',
+        icon: '🚀', label: 'Landing Page',
+        keyword: 'project management tool',
+        description: 'Try our AI project management tool free for 14 days. No card needed. Boost productivity by 40%.',
+        title: 'FlowTask — AI Project Management Tool for Modern Teams'
+      },
+      {
+        id: 'spam',
+        icon: '🧪', label: 'Spam (test)',
+        keyword: '',
+        description: 'BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  BUY NOW!!!  ',
+        title: 'Buy Now!!!'
+      }
+    ];
+
+    /* ===== Element refs ===== */
+    var elTextarea  = document.getElementById('md-textarea');
+    var elKeyword   = document.getElementById('md-keyword');
+    var elTitle     = document.getElementById('md-title');
+    var elMeter     = document.getElementById('md-meter');
+    var elChars     = document.getElementById('md-chars');
+    var elPixels    = document.getElementById('md-pixels');
+    var elFill      = document.getElementById('md-fill');
+    var elMsg       = document.getElementById('md-msg');
+    var elTotal     = document.getElementById('md-total');
+    var elTotalVal  = document.getElementById('md-total-val');
+    var elTotalGrd  = document.getElementById('md-total-grade');
+    var elSerpUrl   = document.getElementById('md-serp-url');
+    var elSerpTitle = document.getElementById('md-serp-title');
+    var elSerpDesc  = document.getElementById('md-serp-desc');
+    var elToast     = document.getElementById('md-toast');
+    var elCopyBtn   = document.getElementById('md-copy-btn');
+    var elDownloadBtn = document.getElementById('md-download-btn');
+    var elResetBtn  = document.getElementById('md-reset-btn');
+
+    /* ===== Algorithm: pixel width ===== */
+    function isCJK(c) {
+      var code = c.codePointAt(0);
+      return (code >= 0x4E00 && code <= 0x9FFF) ||
+             (code >= 0x3040 && code <= 0x30FF) ||
+             (code >= 0xAC00 && code <= 0xD7AF);
+    }
+
+    function calcPixels(s) {
+      if (!s) return 0;
+      var chars = Array.from(s);
+      var px = 0;
+      for (var i = 0; i < chars.length; i++) {
+        var c = chars[i];
+        if (c === ' ') { px += 4; continue; }
+        if (isCJK(c)) { px += 14; continue; }
+        if (/[a-z]/.test(c)) { px += 6; continue; }
+        if (/[A-Z]/.test(c)) { px += 7; continue; }
+        if (/[0-9]/.test(c)) { px += 7; continue; }
+        px += 8;
+      }
+      return Math.round(px);
+    }
+
+    /* ===== Algorithm: keyword detection ===== */
+    function detectKeyword(text, keyword) {
+      if (!keyword || !keyword.trim()) {
+        return { found: false, count: 0, firstIndex: -1, skipped: true };
+      }
+      var kw = keyword.trim().toLowerCase();
+      var lowerText = text.toLowerCase();
+      var firstIndex = lowerText.indexOf(kw);
+      if (firstIndex === -1) return { found: false, count: 0, firstIndex: -1, skipped: false };
+      var count = 0;
+      var idx = firstIndex;
+      while (idx !== -1) { count++; idx = lowerText.indexOf(kw, idx + 1); }
+      return { found: true, count: count, firstIndex: firstIndex, skipped: false };
+    }
+
+    /* ===== Algorithm: CTA detection ===== */
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    function detectCTA(text) {
+      if (!text) return { found: false, verb: null };
+      for (var i = 0; i < CTA_VERBS.length; i++) {
+        var verb = CTA_VERBS[i];
+        var re = new RegExp('\\b' + escapeRegex(verb) + '\\b', 'i');
+        if (re.test(text)) return { found: true, verb: verb };
+      }
+      return { found: false, verb: null };
+    }
+
+    /* ===== Algorithm: uniqueness (Jaccard similarity) ===== */
+    function jaccardSimilarity(a, b) {
+      var aw = a.toLowerCase().trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+      var bw = b.toLowerCase().trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+      if (aw.length === 0 && bw.length === 0) return 0;
+      var bset = {};
+      for (var i = 0; i < bw.length; i++) bset[bw[i]] = true;
+      var overlap = 0;
+      for (var j = 0; j < aw.length; j++) if (bset[aw[j]]) overlap++;
+      var unionSet = {};
+      for (var k = 0; k < aw.length; k++) unionSet[aw[k]] = true;
+      for (var m = 0; m < bw.length; m++) unionSet[bw[m]] = true;
+      var unionCount = Object.keys(unionSet).length;
+      return unionCount === 0 ? 0 : Math.round(overlap / unionCount * 100);
+    }
+    function checkUnique(description, title) {
+      if (!title || !title.trim()) return { unique: true, skipped: true, similarity: 0 };
+      var d = description.toLowerCase().trim().replace(/\s+/g, ' ');
+      var t = title.toLowerCase().trim().replace(/\s+/g, ' ');
+      var similarity = jaccardSimilarity(description, title);
+      return { unique: similarity < 80, skipped: false, similarity: similarity };
+    }
+
+    /* ===== Algorithm: caps ratio ===== */
+    function checkCapsRatio(text) {
+      if (!text) return { ratio: 0, ok: true };
+      var letters = text.replace(/[^a-zA-Z]/g, '');
+      if (letters.length === 0) return { ratio: 0, ok: true };
+      var upperCount = 0;
+      for (var i = 0; i < text.length; i++) {
+        var c = text.charCodeAt(i);
+        if (c >= 65 && c <= 90) upperCount++;
+      }
+      var ratio = Math.round(upperCount / letters.length * 100);
+      return { ratio: ratio, ok: ratio < 30 };
+    }
+
+    /* ===== Score compute ===== */
+    function computeScores(text, keyword, title) {
+      var len = text.length;
+      var kwInfo = detectKeyword(text, keyword);
+      var ctaInfo = detectCTA(text);
+      var uniqInfo = checkUnique(text, title);
+      var capsInfo = checkCapsRatio(text);
+
+      var results = {};
+
+      /* Length */
+      if (len < 50 || len > 200) {
+        results.length = { score: 0, max: 25, level: 'fail',
+          explain: len < 50 ? 'Too short (< 50 chars) — Google may not generate snippet'
+                             : 'Too long (> 200 chars) — definitely truncated' };
+      } else if (len <= 160) {
+        results.length = { score: 25, max: 25, level: 'pass',
+          explain: '50–160 chars optimal (Google ~155–160 char cutoff)' };
+      } else {
+        results.length = { score: 15, max: 25, level: 'warn',
+          explain: '160–200 chars — desktop SERP will truncate, consider tightening' };
+      }
+
+      /* Keyword */
+      if (kwInfo.skipped) {
+        results.keyword = { score: 0, max: 25, level: 'skip', explain: 'Skip — no target keyword provided' };
+      } else if (!kwInfo.found) {
+        results.keyword = { score: 0, max: 25, level: 'fail', explain: 'Target keyword not found in description' };
+      } else if (kwInfo.firstIndex <= 100) {
+        results.keyword = { score: 25, max: 25, level: 'pass',
+          explain: 'Target keyword appears at char ' + kwInfo.firstIndex + ' (within first 100)' };
+      } else {
+        results.keyword = { score: 15, max: 25, level: 'warn',
+          explain: 'Target keyword appears at char ' + kwInfo.firstIndex + ' (> 100, late)' };
+      }
+
+      /* CTA */
+      results.cta = ctaInfo.found
+        ? { score: 20, max: 20, level: 'pass', explain: 'Action verb detected: "' + ctaInfo.verb + '"' }
+        : { score: 0, max: 20, level: 'fail', explain: 'No CTA action verb found (try Learn / Get / Try / Buy …)' };
+
+      /* Unique */
+      if (uniqInfo.skipped) {
+        results.unique = { score: 0, max: 15, level: 'skip', explain: 'Skip — no page title provided for comparison' };
+      } else if (uniqInfo.similarity >= 100) {
+        results.unique = { score: 0, max: 15, level: 'fail', explain: 'Description identical to page title (100% overlap)' };
+      } else if (uniqInfo.similarity >= 80) {
+        results.unique = { score: 5, max: 15, level: 'warn', explain: 'High overlap with title (' + uniqInfo.similarity + '%) — looks like duplicate' };
+      } else {
+        results.unique = { score: 15, max: 15, level: 'pass', explain: 'Differs from page title (Jaccard ' + uniqInfo.similarity + '%)' };
+      }
+
+      /* Caps */
+      if (capsInfo.ratio < 30) {
+        results.caps = { score: 15, max: 15, level: 'pass', explain: 'Uppercase ratio ' + capsInfo.ratio + '% (< 30%)' };
+      } else if (capsInfo.ratio < 50) {
+        results.caps = { score: 8, max: 15, level: 'warn', explain: 'Uppercase ratio ' + capsInfo.ratio + '% (30–50%) — looks spammy' };
+      } else {
+        results.caps = { score: 0, max: 15, level: 'fail', explain: 'Uppercase ratio ' + capsInfo.ratio + '% (≥ 50%) — clearly spam' };
+      }
+
+      /* Total (skip items excluded from both numerator and denominator) */
+      var num = 0, den = 0;
+      var keys = ['length', 'keyword', 'cta', 'unique', 'caps'];
+      for (var i = 0; i < keys.length; i++) {
+        var r = results[keys[i]];
+        if (r.level !== 'skip') {
+          num += r.score;
+          den += r.max;
+        }
+      }
+      var pct = den === 0 ? 0 : Math.round(num / den * 100);
+      var grade;
+      if (pct >= 80)      grade = { level: 'pass', label: '✅ EXCELLENT — Meta description is well-optimized' };
+      else if (pct >= 60) grade = { level: 'warn', label: '⚠ GOOD — Some improvements needed' };
+      else                grade = { level: 'fail', label: '✗ NEEDS WORK — Major issues to fix' };
+
+      return { items: results, num: num, den: den, pct: pct, grade: grade };
+    }
+
+    /* ===== Meter ===== */
+    function updateMeter(text) {
+      var px = calcPixels(text);
+      var chars = text.length;
+      elChars.textContent = chars;
+      elPixels.textContent = px + ' px';
+      var level, text_, pct;
+      if (px <= 540) {
+        level = 'green';
+        text_ = '\u2713 安全区间 - 桌面移动端完整显示';
+        pct = Math.min(px / 920 * 100, 50);
+      } else if (px <= 580) {
+        level = 'orange';
+        text_ = '\u26a0 临界 - 接近桌面端截断阈值,建议缩短 5-10 字符';
+        pct = px / 920 * 100;
+      } else if (px <= 920) {
+        level = 'orange';
+        text_ = '\u26a0 桌面端会被截断,移动端仍完整';
+        pct = px / 920 * 100;
+      } else {
+        level = 'red';
+        text_ = '\u2717 严重超限 - 桌面移动端都会被截断,必须缩短';
+        pct = 100;
+      }
+      elMeter.className = 'md-meter ' + level;
+      elFill.style.width = pct + '%';
+      elMsg.textContent = text_;
+    }
+
+    /* ===== Score render ===== */
+    var SCORE_IDS = {
+      length:  { badge: document.getElementById('md-score-length'),  explain: document.getElementById('md-explain-length') },
+      keyword: { badge: document.getElementById('md-score-keyword'), explain: document.getElementById('md-explain-keyword') },
+      cta:     { badge: document.getElementById('md-score-cta'),     explain: document.getElementById('md-explain-cta') },
+      unique:  { badge: document.getElementById('md-score-unique'),  explain: document.getElementById('md-explain-unique') },
+      caps:    { badge: document.getElementById('md-score-caps'),    explain: document.getElementById('md-explain-caps') }
+    };
+
+    function renderScores(s) {
+      var items = s.items;
+      var keys = ['length', 'keyword', 'cta', 'unique', 'caps'];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var r = items[k];
+        var refs = SCORE_IDS[k];
+        refs.badge.className = 'md-score-badge ' + r.level;
+        if (r.level === 'skip') {
+          refs.badge.textContent = 'skip';
+        } else {
+          refs.badge.textContent = r.score + '/' + r.max;
+        }
+        refs.explain.textContent = r.explain;
+      }
+      elTotal.className = 'md-total ' + s.grade.level;
+      elTotalVal.textContent = s.num + '/' + s.den;
+      elTotalGrd.textContent = s.grade.label;
+    }
+
+    /* ===== SERP preview ===== */
+    function renderSerpPreview(text, title) {
+      elSerpUrl.textContent = 'https://example.com › page';
+      elSerpTitle.textContent = (title && title.trim())
+        ? title
+        : 'Your Page Title Will Appear Here';
+      var desc = text && text.trim()
+        ? text
+        : 'Your meta description will appear here. Add it to see how it looks in Google search results.';
+      elSerpDesc.textContent = desc;
+    }
+
+    /* ===== Master update ===== */
+    function updateAll() {
+      var text = elTextarea.value;
+      var keyword = elKeyword.value;
+      var title = elTitle.value;
+      updateMeter(text);
+      var scores = computeScores(text, keyword, title);
+      renderScores(scores);
+      renderSerpPreview(text, title);
+    }
+
+    /* ===== debounce ===== */
+    function debounce(fn, delay) {
+      var timer = null;
+      return function() {
+        var ctx = this, args = arguments;
+        clearTimeout(timer);
+        timer = setTimeout(function(){ fn.apply(ctx, args); }, delay);
+      };
+    }
+    var debouncedUpdate = debounce(updateAll, 100);
+
+    /* ===== Event wiring ===== */
+    elTextarea.addEventListener('input', debouncedUpdate);
+    elKeyword.addEventListener('input', debouncedUpdate);
+    elTitle.addEventListener('input', debouncedUpdate);
+
+    /* Preset chips */
+    var presetButtons = document.querySelectorAll('#md-tool .md-preset');
+    for (var i = 0; i < presetButtons.length; i++) {
+      presetButtons[i].addEventListener('click', function() {
+        var id = this.getAttribute('data-preset');
+        var preset = null;
+        for (var j = 0; j < PRESETS.length; j++) {
+          if (PRESETS[j].id === id) { preset = PRESETS[j]; break; }
+        }
+        if (!preset) return;
+        /* clear active state */
+        for (var k = 0; k < presetButtons.length; k++) {
+          presetButtons[k].classList.remove('active');
+        }
+        this.classList.add('active');
+        elKeyword.value = preset.keyword;
+        elTextarea.value = preset.description;
+        elTitle.value = preset.title;
+        updateAll();
+      });
+    }
+
+    /* Toast helper */
+    var toastTimer = null;
+    function showToast(msg, isError) {
+      elToast.textContent = msg;
+      elToast.className = 'md-toast' + (isError ? ' error' : '') + ' show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){
+        elToast.className = 'md-toast' + (isError ? ' error' : '');
+      }, 1800);
+    }
+
+    /* Copy */
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    elCopyBtn.addEventListener('click', function() {
+      var text = elTextarea.value;
+      if (!text) { showToast('Nothing to copy', true); return; }
+      var done = function(ok) {
+        if (ok) {
+          showToast('Copied to clipboard');
+          var orig = elCopyBtn.innerHTML;
+          elCopyBtn.classList.add('success-flash');
+          elCopyBtn.textContent = '✓ Copied!';
+          setTimeout(function() {
+            elCopyBtn.classList.remove('success-flash');
+            elCopyBtn.innerHTML = orig;
+          }, 1200);
+        } else {
+          showToast('Copy failed — please copy manually', true);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+
+    /* Download */
+    elDownloadBtn.addEventListener('click', function() {
+      var text = elTextarea.value;
+      if (!text) { showToast('Nothing to download', true); return; }
+      try {
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'meta-description.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 100);
+        showToast('Downloaded meta-description.txt');
+      } catch (e) {
+        showToast('Download failed: ' + e.message, true);
+      }
+    });
+
+    /* Reset */
+    elResetBtn.addEventListener('click', function() {
+      elTextarea.value = '';
+      elKeyword.value = '';
+      elTitle.value = '';
+      for (var i = 0; i < presetButtons.length; i++) presetButtons[i].classList.remove('active');
+      updateAll();
+      showToast('Reset complete');
+    });
+
+    /* Initial render */
+    updateAll();
+  })();
+  </script>
+</div>
