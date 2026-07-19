@@ -1,0 +1,849 @@
+<div class="tool-container" id="il-tool">
+  <style>
+    /* Internal Link Analyzer — .il- prefix / #il-tool */
+    #il-tool{max-width:1180px;margin:24px auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#1f2937}
+    #il-tool *{box-sizing:border-box}
+    #il-tool .il-card{background:#fff;border-radius:12px;padding:22px 24px;box-shadow:0 4px 6px rgba(0,0,0,.05);border:1px solid #e5e7eb;margin-bottom:18px}
+    #il-tool .il-section-title{font-size:17px;font-weight:700;color:#1f2937;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #il-tool .il-section-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#2563eb;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+    #il-tool .il-hint{font-size:12px;color:#6b7280;margin:6px 0 0;line-height:1.55}
+    #il-tool .il-hint.warn{color:#c2410c}
+    #il-tool .il-hint code{background:rgba(0,0,0,.06);padding:1px 6px;border-radius:4px;font-size:12px}
+    #il-tool .il-tabs{display:flex;gap:4px;border-bottom:2px solid #e5e7eb;margin-bottom:16px}
+    #il-tool .il-tab{padding:10px 18px;border:none;background:transparent;cursor:pointer;font-size:14px;font-weight:600;color:#6b7280;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+    #il-tool .il-tab:hover,#il-tool .il-tab.active{color:#2563eb}
+    #il-tool .il-tab.active{border-bottom-color:#2563eb}
+    #il-tool .il-tab-pane{display:none}
+    #il-tool .il-tab-pane.active{display:block}
+    #il-tool .il-field{margin-bottom:14px}
+    #il-tool .il-field label{display:block;font-size:14px;font-weight:600;color:#374151;margin-bottom:6px}
+    #il-tool .il-input,#il-tool .il-textarea,#il-tool .il-select{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;font-family:inherit;background:#fff;color:#1f2937}
+    #il-tool .il-input:focus,#il-tool .il-textarea:focus,#il-tool .il-select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    #il-tool .il-textarea{resize:vertical;min-height:220px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55}
+    #il-tool .il-btn{padding:9px 18px;border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+    #il-tool .il-btn:hover{border-color:#2563eb;color:#2563eb}
+    #il-tool .il-btn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+    #il-tool .il-btn.primary:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+    #il-tool .il-btn:disabled{opacity:.55;cursor:not-allowed}
+    #il-tool .il-btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    #il-tool .il-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4}
+    #il-tool .il-badge.ok{background:#f0fdf4;color:#15803d;border:1px solid #86efac}
+    #il-tool .il-badge.warn{background:#fff7ed;color:#c2410c;border:1px solid #fdba74}
+    #il-tool .il-badge.err{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
+    #il-tool .il-badge.info{background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd}
+    #il-tool .il-badge.neutral{background:#f3f4f6;color:#4b5563;border:1px solid #d1d5db}
+    #il-tool .il-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    #il-tool .il-stat{padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;background:#fafbfc}
+    #il-tool .il-stat-label{font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+    #il-tool .il-stat-val{font-size:22px;font-weight:700;color:#1f2937;margin-top:4px;line-height:1.2}
+    #il-tool .il-stat-sub{font-size:12px;color:#6b7280;margin-top:2px}
+    #il-tool .il-score-banner{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:10px;margin-bottom:16px;flex-wrap:wrap}
+    #il-tool .il-score-banner.good{background:#f0fdf4;border:1px solid #86efac}
+    #il-tool .il-score-banner.mid{background:#fff7ed;border:1px solid #fdba74}
+    #il-tool .il-score-banner.bad{background:#fef2f2;border:1px solid #fca5a5}
+    #il-tool .il-score-num{font-size:40px;font-weight:800;line-height:1}
+    #il-tool .il-score-banner.good .il-score-num{color:#15803d}
+    #il-tool .il-score-banner.mid .il-score-num{color:#c2410c}
+    #il-tool .il-score-banner.bad .il-score-num{color:#b91c1c}
+    #il-tool .il-score-text{flex:1;min-width:200px}
+    #il-tool .il-score-title{font-weight:700;font-size:16px}
+    #il-tool .il-score-desc{font-size:13px;color:#4b5563;margin-top:4px;line-height:1.5}
+    #il-tool .il-table-wrap{overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px}
+    #il-tool table.il-table{width:100%;border-collapse:collapse;font-size:13px}
+    #il-tool table.il-table th{background:#f3f4f6;color:#374151;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+    #il-tool table.il-table td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+    #il-tool table.il-table tr:last-child td{border-bottom:none}
+    #il-tool table.il-table tr:hover td{background:#fafbfc}
+    #il-tool table.il-table td.il-url{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;word-break:break-all;max-width:360px}
+    #il-tool table.il-table td.il-num{text-align:right;font-variant-numeric:tabular-nums}
+    #il-tool table.il-table .il-empty{text-align:center;color:#9ca3af;padding:20px;font-style:italic}
+    #il-tool .il-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+    #il-tool .il-bar-label{min-width:110px;color:#475569;font-weight:500}
+    #il-tool .il-bar-track{flex:1;height:18px;background:#f1f5f9;border-radius:4px;overflow:hidden;position:relative}
+    #il-tool .il-bar-fill{height:100%;border-radius:4px;transition:width .4s ease;min-width:2px}
+    #il-tool .il-bar-fill.depth-1{background:linear-gradient(90deg,#34d399,#059669)}
+    #il-tool .il-bar-fill.depth-2{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+    #il-tool .il-bar-fill.depth-3{background:linear-gradient(90deg,#fbbf24,#d97706)}
+    #il-tool .il-bar-fill.depth-4{background:linear-gradient(90deg,#f87171,#dc2626)}
+    #il-tool .il-bar-fill.depth-5,#il-tool .il-bar-fill.depth-6{background:linear-gradient(90deg,#a78bfa,#7c3aed)}
+    #il-tool .il-bar-val{min-width:70px;text-align:right;color:#1f2937;font-weight:600;font-variant-numeric:tabular-nums}
+    #il-tool .il-donut-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    #il-tool .il-donut{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    #il-tool .il-donut-inner{width:88px;height:88px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    #il-tool .il-donut-pct{font-size:22px;font-weight:800;color:#1f2937;line-height:1}
+    #il-tool .il-donut-cap{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+    #il-tool .il-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+    #il-tool .il-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:999px;font-size:12px;font-weight:500}
+    #il-tool .il-chip-cnt{background:#1e40af;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;min-width:22px;text-align:center}
+    #il-tool .il-chip.empty-state{background:#f3f4f6;border-color:#d1d5db;color:#6b7280;font-style:italic}
+    #il-tool .il-progress{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:10px 0}
+    #il-tool .il-progress-fill{height:100%;background:#2563eb;border-radius:3px;transition:width .25s;width:0%}
+    #il-tool .il-progress-label{font-size:12px;color:#6b7280;margin-top:4px}
+    #il-tool .il-toast{position:fixed;right:22px;bottom:22px;background:#1f2937;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 6px 16px rgba(0,0,0,.18);opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;z-index:9999;pointer-events:none;max-width:320px}
+    #il-tool .il-toast.show{opacity:1;transform:translateY(0)}
+    #il-tool .il-toast.success{background:#15803d}
+    #il-tool .il-toast.error{background:#b91c1c}
+    #il-tool .il-toast.warn{background:#c2410c}
+    #il-tool .il-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#4b5563}
+    #il-tool .il-dot{width:8px;height:8px;border-radius:50%;background:#9ca3af}
+    #il-tool .il-dot.live{background:#10b981;animation:il-pulse 1.6s infinite}
+    @keyframes il-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+    #il-tool .il-callout{padding:12px 16px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;line-height:1.55;margin-top:12px}
+    #il-tool .il-callout strong{color:#78350f}
+    @media (max-width:720px){
+      #il-tool .il-card{padding:16px}
+      #il-tool .il-stat-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+      #il-tool .il-stat-val{font-size:18px}
+      #il-tool .il-bar-label{min-width:84px;font-size:12px}
+      #il-tool .il-tab{padding:8px 12px;font-size:13px}
+      #il-tool .il-donut{width:100px;height:100px}
+      #il-tool .il-donut-inner{width:70px;height:70px}
+    }
+    @media (prefers-color-scheme:dark){
+      #il-tool{color:#e2e8f0}
+      #il-tool .il-card,#il-tool .il-stat,#il-tool .il-btn,#il-tool .il-donut-inner{background:#1e293b;border-color:#334155}
+      #il-tool .il-btn{color:#cbd5e1}
+      #il-tool .il-btn:hover{color:#60a5fa;border-color:#60a5fa}
+      #il-tool .il-section-title,#il-tool .il-score-title,#il-tool .il-bar-val,#il-tool .il-stat-val,#il-tool .il-donut-pct{color:#e2e8f0}
+      #il-tool .il-hint,#il-tool .il-status,#il-tool .il-stat-label{color:#94a3b8}
+      #il-tool .il-tabs{border-bottom-color:#334155}
+      #il-tool .il-tab{color:#94a3b8}
+      #il-tool .il-tab.active,#il-tool .il-tab:hover{color:#60a5fa}
+      #il-tool .il-field label{color:#cbd5e1}
+      #il-tool .il-input,#il-tool .il-textarea,#il-tool .il-select{background:#0f172a;color:#e2e8f0;border-color:#334155}
+      #il-tool .il-score-banner.good{background:#052e16;border-color:#14532d}
+      #il-tool .il-score-banner.mid{background:#431407;border-color:#7c2d12}
+      #il-tool .il-score-banner.bad{background:#450a0a;border-color:#7f1d1d}
+      #il-tool .il-score-desc,#il-tool .il-bar-label{color:#cbd5e1}
+      #il-tool .il-table-wrap,#il-tool .il-stat{border-color:#334155}
+      #il-tool table.il-table th{background:#0f172a;color:#cbd5e1;border-bottom-color:#334155}
+      #il-tool table.il-table td{border-bottom-color:#1e293b}
+      #il-tool table.il-table tr:hover td{background:#0f172a}
+      #il-tool .il-bar-track,#il-tool .il-progress{background:#334155}
+      #il-tool .il-chip{background:#1e3a8a;border-color:#1e40af;color:#bfdbfe}
+      #il-tool .il-chip.empty-state{background:#0f172a;border-color:#334155;color:#94a3b8}
+      #il-tool .il-callout{background:#422006;border-color:#78350f;color:#fde68a}
+      #il-tool .il-callout strong{color:#fef3c7}
+    }
+  </style>
+
+  <!-- §1 INPUT -->
+  <div class="il-card">
+    <h2 class="il-section-title"><span class="il-section-num">1</span>输入 — URL 抓取 或 HTML 粘贴</h2>
+    <p class="il-hint">从远程页面抓取(<code>fetch</code>)或直接粘贴 HTML。纯前端运行,不会上传到任何服务器。</p>
+    <div class="il-tabs" role="tablist">
+      <button class="il-tab active" data-tab="url" type="button">🌐 URL 抓取</button>
+      <button class="il-tab" data-tab="html" type="button">📋 HTML 粘贴</button>
+    </div>
+    <div class="il-tab-pane active" data-pane="url">
+      <div class="il-field">
+        <label for="il-url-input">目标页面 URL</label>
+        <input type="url" id="il-url-input" class="il-input" placeholder="https://example.com/blog/seo-guide/" value="https://www.webpenson.com/">
+      </div>
+      <div class="il-callout"><strong>⚠️ CORS 提示:</strong>许多站点不允许跨域读取。失败时改用 "HTML 粘贴" 模式(右键 → 查看源代码)。</div>
+    </div>
+    <div class="il-tab-pane" data-pane="html">
+      <div class="il-field">
+        <label for="il-html-input">HTML 片段</label>
+        <textarea id="il-html-input" class="il-textarea" placeholder="<!DOCTYPE html>..."></textarea>
+      </div>
+      <div class="il-callout"><strong>💡 建议:</strong>在浏览器中右键 → "查看网页源代码" → 全选复制,粘贴到此处。</div>
+    </div>
+    <div class="il-btn-row">
+      <button id="il-analyze-btn" class="il-btn primary" type="button">🔍 分析链接</button>
+      <button id="il-sample-btn" class="il-btn" type="button">🎲 加载示例</button>
+      <button id="il-clear-btn" class="il-btn" type="button">✕ 清空</button>
+      <span class="il-status" id="il-status"><span class="il-dot"></span><span id="il-status-text">就绪</span></span>
+    </div>
+    <div class="il-progress" id="il-progress-wrap" style="display:none">
+      <div class="il-progress-fill" id="il-progress-fill"></div>
+      <div class="il-progress-label" id="il-progress-label">处理中…</div>
+    </div>
+  </div>
+
+  <!-- §2 OVERVIEW + SCORE -->
+  <div class="il-card" id="il-overview-card" style="display:none">
+    <h2 class="il-section-title"><span class="il-section-num">2</span>总览 — 链接健康评分</h2>
+    <div class="il-score-banner" id="il-score-banner">
+      <div class="il-score-num" id="il-score-num">—</div>
+      <div class="il-score-text">
+        <div class="il-score-title" id="il-score-title">尚未分析</div>
+        <div class="il-score-desc" id="il-score-desc">输入 HTML 后点击"分析链接"。</div>
+      </div>
+    </div>
+    <div class="il-stat-grid">
+      <div class="il-stat"><div class="il-stat-label">总链接数</div><div class="il-stat-val" id="il-stat-total">0</div><div class="il-stat-sub">所有 a[href]</div></div>
+      <div class="il-stat"><div class="il-stat-label">内部链接</div><div class="il-stat-val" id="il-stat-internal">0</div><div class="il-stat-sub" id="il-stat-internal-pct">—</div></div>
+      <div class="il-stat"><div class="il-stat-label">外部链接</div><div class="il-stat-val" id="il-stat-external">0</div><div class="il-stat-sub" id="il-stat-external-pct">—</div></div>
+      <div class="il-stat"><div class="il-stat-label">Nofollow</div><div class="il-stat-val" id="il-stat-nofollow">0</div><div class="il-stat-sub" id="il-stat-nofollow-pct">—</div></div>
+      <div class="il-stat"><div class="il-stat-label">唯一目标</div><div class="il-stat-val" id="il-stat-unique">0</div><div class="il-stat-sub">去重 URL</div></div>
+      <div class="il-stat"><div class="il-stat-label">锚文本多样性</div><div class="il-stat-val" id="il-stat-anchor-div">—</div><div class="il-stat-sub">unique/total</div></div>
+    </div>
+  </div>
+
+  <!-- §3 INTERNAL vs EXTERNAL -->
+  <div class="il-card" id="il-intext-card" style="display:none">
+    <h2 class="il-section-title"><span class="il-section-num">3</span>内外链分析</h2>
+    <div class="il-donut-row">
+      <div class="il-donut" id="il-donut"></div>
+      <div style="flex:1;min-width:240px">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="il-badge info">🟦 内部 (Internal)</span>
+          <span class="il-badge warn">🟧 外部 (External)</span>
+          <span class="il-badge err">🚫 Nofollow</span>
+        </div>
+        <p class="il-hint" id="il-intext-summary">—</p>
+      </div>
+    </div>
+    <h3 style="font-size:14px;font-weight:700;margin:14px 0 6px">外部链接明细(Top 20)</h3>
+    <div class="il-table-wrap">
+      <table class="il-table" id="il-ext-table">
+        <thead><tr><th>#</th><th>目标 URL</th><th class="il-num">锚文本次数</th><th class="il-num">Nofollow</th><th>类型</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- §4 ANCHOR TEXT -->
+  <div class="il-card" id="il-anchor-card" style="display:none">
+    <h2 class="il-section-title"><span class="il-section-num">4</span>锚文本分析 — 关键词分布</h2>
+    <p class="il-hint">排除停用词(the / a / 点击 / 详情 等)。多样性 = unique 锚文本 / 总链接;低于 30% 说明重复严重。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="il-badge neutral">总锚文本: <span id="il-anchor-total">0</span></span>
+      <span class="il-badge info">唯一锚文本: <span id="il-anchor-unique">0</span></span>
+      <span class="il-badge ok">多样性: <span id="il-anchor-diversity">—</span></span>
+      <span class="il-badge warn">空锚文本: <span id="il-anchor-empty">0</span></span>
+    </div>
+    <h3 style="font-size:14px;font-weight:700;margin:14px 0 8px">高频锚文本(Top 30)</h3>
+    <div class="il-chip-row" id="il-anchor-chips"></div>
+    <h3 style="font-size:14px;font-weight:700;margin:18px 0 8px">最长重复锚文本(可能堆砌)</h3>
+    <div class="il-table-wrap">
+      <table class="il-table" id="il-anchor-table">
+        <thead><tr><th>#</th><th>锚文本</th><th class="il-num">出现次数</th><th>建议</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- §5 DEPTH + BROKEN -->
+  <div class="il-card" id="il-depth-card" style="display:none">
+    <h2 class="il-section-title"><span class="il-section-num">5</span>深度分布 + 死链检测</h2>
+    <h3 style="font-size:14px;font-weight:700;margin:0 0 8px">链接深度分布(按路径段分桶)</h3>
+    <div id="il-depth-bars"></div>
+    <p class="il-hint" id="il-depth-hint">—</p>
+    <h3 style="font-size:14px;font-weight:700;margin:20px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      死链检测
+      <span class="il-badge info" id="il-broken-status">未检测</span>
+      <button id="il-broken-btn" class="il-btn" type="button" style="padding:5px 12px;font-size:12px">🔍 检测死链</button>
+    </h3>
+    <p class="il-hint" id="il-broken-hint">点击按钮后,工具会逐个 HEAD 请求内部链接,5 秒超时。最多检测 50 个,避免阻塞。</p>
+    <div class="il-table-wrap">
+      <table class="il-table" id="il-broken-table">
+        <thead><tr><th>#</th><th>URL</th><th>状态</th><th>HTTP</th><th>响应时间</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="il-callout"><strong>📌 Orphan 提示:</strong>本工具仅分析当前页面的出站(outbound)链接。要发现未被任何页面引用的"孤儿页",需要全站爬虫,推荐 <code>Screaming Frog</code> / <code>Sitebulb</code> / <code>Ahrefs Site Audit</code>。</div>
+  </div>
+
+  <!-- §6 EXPORT -->
+  <div class="il-card" id="il-export-card" style="display:none">
+    <h2 class="il-section-title"><span class="il-section-num">6</span>导出报告</h2>
+    <p class="il-hint">所有报告均为纯前端生成,不上传任何数据。CSV 使用 UTF-8 BOM 编码,Excel 打开不会乱码。</p>
+    <div class="il-btn-row">
+      <button id="il-export-csv-btn" class="il-btn primary" type="button">📥 下载 CSV(全部链接)</button>
+      <button id="il-export-broken-csv-btn" class="il-btn" type="button">📥 下载 死链 CSV</button>
+      <button id="il-export-anchor-csv-btn" class="il-btn" type="button">📥 下载 锚文本 CSV</button>
+      <button id="il-export-json-btn" class="il-btn" type="button">📋 复制 JSON 摘要</button>
+    </div>
+  </div>
+
+  <div class="il-toast" id="il-toast"></div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    // ----- State -----
+    var state = { baseURL:null, html:'', links:[], brokenResults:{}, lastAnalyzed:0 };
+
+    // ----- DOM refs -----
+    var $ = function(id){ return document.getElementById(id); };
+    var els = {
+      urlInput:$('il-url-input'), htmlInput:$('il-html-input'),
+      analyzeBtn:$('il-analyze-btn'), sampleBtn:$('il-sample-btn'), clearBtn:$('il-clear-btn'),
+      statusDot:document.querySelector('#il-status .il-dot'), statusText:$('il-status-text'),
+      progressWrap:$('il-progress-wrap'), progressFill:$('il-progress-fill'), progressLabel:$('il-progress-label'),
+      overviewCard:$('il-overview-card'), intextCard:$('il-intext-card'),
+      anchorCard:$('il-anchor-card'), depthCard:$('il-depth-card'), exportCard:$('il-export-card'),
+      scoreBanner:$('il-score-banner'), scoreNum:$('il-score-num'), scoreTitle:$('il-score-title'), scoreDesc:$('il-score-desc'),
+      statTotal:$('il-stat-total'), statInternal:$('il-stat-internal'), statInternalPct:$('il-stat-internal-pct'),
+      statExternal:$('il-stat-external'), statExternalPct:$('il-stat-external-pct'),
+      statNofollow:$('il-stat-nofollow'), statNofollowPct:$('il-stat-nofollow-pct'),
+      statUnique:$('il-stat-unique'), statAnchorDiv:$('il-stat-anchor-div'),
+      donut:$('il-donut'), intextSummary:$('il-intext-summary'),
+      extTable:$('il-ext-table').querySelector('tbody'),
+      anchorTotal:$('il-anchor-total'), anchorUnique:$('il-anchor-unique'),
+      anchorDiversity:$('il-anchor-diversity'), anchorEmpty:$('il-anchor-empty'),
+      anchorChips:$('il-anchor-chips'), anchorTable:$('il-anchor-table').querySelector('tbody'),
+      depthBars:$('il-depth-bars'), depthHint:$('il-depth-hint'),
+      brokenBtn:$('il-broken-btn'), brokenStatus:$('il-broken-status'),
+      brokenHint:$('il-broken-hint'), brokenTable:$('il-broken-table').querySelector('tbody'),
+      exportCsvBtn:$('il-export-csv-btn'), exportBrokenCsvBtn:$('il-export-broken-csv-btn'),
+      exportAnchorCsvBtn:$('il-export-anchor-csv-btn'), exportJsonBtn:$('il-export-json-btn'),
+      toast:$('il-toast')
+    };
+
+    // ----- Stop words (EN + ZH common anchor spam) -----
+    var STOP_WORDS = new Set([
+      'the','a','an','and','or','but','in','on','at','to','for','of','with','by','from','as','is','was','are','were','be','been','being',
+      'this','that','these','those','it','its','here','there','more','click','read','see','learn','view','continue','continue reading',
+      'full','full story','details','detail','more here',
+      '这里','点击','详情','更多','查看','阅读','继续','继续阅读','更多内容','点这里','点此','本篇','本文','上一篇','下一篇','首页','上一页','下一页',
+      '>>','<<','...','…','·','-'
+    ]);
+
+    // ----- Helpers -----
+    function setStatus(text, live) {
+      els.statusText.textContent = text;
+      els.statusDot.classList.toggle('live', !!live);
+    }
+    function showProgress(pct, label) {
+      els.progressWrap.style.display = 'block';
+      els.progressFill.style.width = (pct||0)+'%';
+      els.progressLabel.textContent = label || '处理中…';
+    }
+    function hideProgress() { els.progressWrap.style.display = 'none'; els.progressFill.style.width = '0%'; }
+
+    var toastTimer = null;
+    function toast(msg, kind) {
+      els.toast.textContent = msg;
+      els.toast.className = 'il-toast show' + (kind ? ' '+kind : '');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ els.toast.className = 'il-toast'; }, 2600);
+    }
+
+    function escapeHTML(s) {
+      return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function escapeCSV(v) {
+      var s = String(v==null?'':v);
+      return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    }
+    function isAbsoluteURL(s){ return /^[a-z][a-z0-9+\-.]*:\/\//i.test(s); }
+    function resolveURL(href, base) { try { return new URL(href, base).toString(); } catch(e){ return null; } }
+    function sameOrigin(url, baseURL) {
+      try { var a=new URL(url), b=new URL(baseURL); return a.host===b.host; } catch(e){ return false; }
+    }
+    function pathDepth(url) {
+      try {
+        var u = new URL(url);
+        var p = u.pathname.replace(/\/+$/,'');
+        if (p===''||p==='/') return 1;
+        return Math.max(1, p.split('/').filter(function(x){return x.length>0;}).length);
+      } catch(e){ return 0; }
+    }
+
+    // ----- Parse HTML → links -----
+    function parseLinks(html, baseURL) {
+      var doc;
+      try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch(e) { doc = null; }
+      if (!doc) return [];
+      var anchors = doc.querySelectorAll('a[href]');
+      var out = [];
+      for (var i=0; i<anchors.length; i++) {
+        var a = anchors[i];
+        var rawHref = (a.getAttribute('href')||'').trim();
+        if (!rawHref) continue;
+        if (/^(javascript|mailto|tel|data|blob):/i.test(rawHref)) continue;
+        var abs = isAbsoluteURL(rawHref) ? rawHref : (baseURL ? resolveURL(rawHref, baseURL) : rawHref);
+        var anchorText = (a.textContent||'').replace(/\s+/g,' ').trim();
+        var rel = (a.getAttribute('rel')||'').toLowerCase();
+        var nofollow = /\bnofollow\b/.test(rel);
+        var internal = baseURL ? sameOrigin(abs, baseURL) : null;
+        out.push({ raw:rawHref, href:abs, anchor:anchorText, rel:rel, nofollow:nofollow,
+          isInternal:internal, depth: internal ? pathDepth(abs) : 0 });
+      }
+      return out;
+    }
+
+    // ----- §2 Overview -----
+    function renderOverview() {
+      var total = state.links.length, internal=0, external=0, nofollow=0;
+      var uniqueSet={}, uniqueAnchors={}, anchorCount=0;
+      for (var i=0;i<state.links.length;i++) {
+        var l = state.links[i];
+        if (l.isInternal===true) internal++;
+        else if (l.isInternal===false) external++;
+        if (l.nofollow) nofollow++;
+        if (l.href) uniqueSet[l.href]=true;
+        if (l.anchor) { anchorCount++; uniqueAnchors[l.anchor.toLowerCase()]=true; }
+      }
+      var uniqueCount = Object.keys(uniqueSet).length;
+      var anchorDiv = anchorCount>0 ? Math.round(Object.keys(uniqueAnchors).length/anchorCount*100) : 0;
+
+      els.statTotal.textContent = total;
+      els.statInternal.textContent = internal;
+      els.statInternalPct.textContent = total ? Math.round(internal/total*100)+'%' : '—';
+      els.statExternal.textContent = external;
+      els.statExternalPct.textContent = total ? Math.round(external/total*100)+'%' : '—';
+      els.statNofollow.textContent = nofollow;
+      els.statNofollowPct.textContent = total ? Math.round(nofollow/total*100)+'%' : '—';
+      els.statUnique.textContent = uniqueCount;
+      els.statAnchorDiv.textContent = anchorCount ? (anchorDiv+'%') : '—';
+
+      // 5 components × 20 each = 100
+      var score=0, components=[];
+      if (total===0) { components.push({label:'无链接', passed:false}); }
+      else {
+        var intRatio = internal/total;
+        var intScore = (intRatio>=0.4 && intRatio<=0.7) ? 20 : (intRatio>=0.2 && intRatio<=0.85) ? 14 : (intRatio>0 ? 8 : 0);
+        score += intScore;
+        components.push({label:'内部比例 '+Math.round(intRatio*100)+'% (理想 40-70%)', passed:intScore>=14});
+
+        var divScore = anchorDiv>=50 ? 20 : anchorDiv>=30 ? 14 : anchorDiv>=15 ? 8 : 0;
+        score += divScore;
+        components.push({label:'锚文本多样性 '+anchorDiv+'% (≥30%)', passed:divScore>=14});
+
+        var nfRatio = nofollow/total;
+        var nfScore = nfRatio<0.5 ? 20 : nfRatio<0.8 ? 14 : 4;
+        score += nfScore;
+        components.push({label:'Nofollow '+Math.round(nfRatio*100)+'% (<80%)', passed:nfScore>=14});
+
+        var depthOK=0;
+        for (var j=0;j<state.links.length;j++) {
+          if (state.links[j].isInternal && state.links[j].depth>=1 && state.links[j].depth<=3) depthOK++;
+        }
+        var depthScore = (internal>0 && depthOK/internal>=0.6) ? 20 : (internal>0 && depthOK/internal>=0.4) ? 14 : 6;
+        score += depthScore;
+        components.push({label:'浅层占比 '+(internal?Math.round(depthOK/internal*100):0)+'% (≤3 段)', passed:depthScore>=14});
+
+        var cntScore = internal>=5 ? 20 : internal>=3 ? 14 : internal>=1 ? 8 : 0;
+        score += cntScore;
+        components.push({label:'内部链接 '+internal+' (≥3)', passed:cntScore>=14});
+      }
+
+      var level, title, desc;
+      var failed = components.filter(function(c){return !c.passed;});
+      if (score>=80) { level='good'; title='✓ 链接结构优秀'; desc = failed.length===0 ? '所有健康指标通过。' : '优化项: '+failed.map(function(c){return c.label;}).join('; '); }
+      else if (score>=55) { level='mid'; title='⚠️ 需要优化'; desc = failed.length ? '未通过: '+failed.map(function(c){return c.label;}).join('; ') : '整体可接受。'; }
+      else { level='bad'; title='✗ 结构欠佳'; desc = failed.length ? '未通过: '+failed.map(function(c){return c.label;}).join('; ') : '需要调整链接策略。'; }
+
+      els.scoreNum.textContent = score+'/100';
+      els.scoreBanner.className = 'il-score-banner '+level;
+      els.scoreTitle.textContent = title;
+      els.scoreDesc.textContent = desc;
+      els.overviewCard.style.display = 'block';
+    }
+
+    // ----- §3 Internal vs External -----
+    function renderIntext() {
+      var internal=0, external=0;
+      for (var i=0;i<state.links.length;i++) {
+        var l=state.links[i];
+        if (l.isInternal===true) internal++;
+        else if (l.isInternal===false) external++;
+      }
+      var total = internal+external;
+      if (total===0) {
+        els.donut.style.background = '#e5e7eb';
+        els.donut.innerHTML = '<div class="il-donut-inner"><div class="il-donut-pct">—</div><div class="il-donut-cap">无数据</div></div>';
+        els.intextSummary.textContent = '未识别到任何内部 / 外部链接。';
+      } else {
+        var intPct = internal/total;
+        els.donut.style.background = 'conic-gradient(#3b82f6 0% '+(intPct*100)+'%, #fb923c '+(intPct*100)+'% 100%)';
+        els.donut.innerHTML = '<div class="il-donut-inner"><div class="il-donut-pct">'+Math.round(intPct*100)+'%</div><div class="il-donut-cap">内部</div></div>';
+        els.intextSummary.textContent = '内部 '+internal+' / 外部 '+external+'(总 '+total+')。SEO 推荐内部链接占 40-70%。';
+      }
+
+      var extMap = {};
+      for (var k=0;k<state.links.length;k++) {
+        var l=state.links[k];
+        if (l.isInternal!==false) continue;
+        if (!extMap[l.href]) extMap[l.href] = {url:l.href, count:0, nofollow:0};
+        extMap[l.href].count++;
+        if (l.nofollow) extMap[l.href].nofollow++;
+      }
+      var extList = Object.values(extMap).sort(function(a,b){return b.count-a.count;}).slice(0,20);
+
+      els.extTable.innerHTML = '';
+      if (extList.length===0) { els.extTable.innerHTML = '<tr><td colspan="5" class="il-empty">没有外部链接</td></tr>'; }
+      else {
+        for (var m=0;m<extList.length;m++) {
+          var e=extList[m];
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>'+(m+1)+'</td><td class="il-url">'+escapeHTML(e.url)+'</td><td class="il-num">'+e.count+'</td><td class="il-num">'+(e.nofollow?'<span class="il-badge warn">✓</span>':'<span class="il-badge neutral">—</span>')+'</td><td>'+(e.count>=2?'<span class="il-badge info">高频</span>':'<span class="il-badge neutral">普通</span>')+'</td>';
+          els.extTable.appendChild(tr);
+        }
+      }
+      els.intextCard.style.display = 'block';
+    }
+
+    // ----- §4 Anchor Text -----
+    function renderAnchors() {
+      var freq={}, emptyCount=0, total=0;
+      for (var i=0;i<state.links.length;i++) {
+        var a = (state.links[i].anchor||'').trim();
+        total++;
+        if (!a) { emptyCount++; continue; }
+        var key = a.toLowerCase();
+        if (STOP_WORDS.has(key) || STOP_WORDS.has(a)) continue;
+        if (a.length<=1 && /[\s\.,;:!\?·…\-\u2014]/.test(a)) continue;
+        freq[a] = (freq[a]||0)+1;
+      }
+      var freqArr = Object.keys(freq).map(function(k){return {anchor:k,count:freq[k]};}).sort(function(a,b){return b.count-a.count;});
+      var realTotal = total - emptyCount;
+      var diversity = realTotal>0 ? Math.round(freqArr.length/realTotal*100) : 0;
+
+      els.anchorTotal.textContent = total;
+      els.anchorUnique.textContent = freqArr.length;
+      els.anchorDiversity.textContent = realTotal>0 ? (diversity+'%') : '—';
+      els.anchorEmpty.textContent = emptyCount;
+
+      els.anchorChips.innerHTML = '';
+      if (freqArr.length===0) {
+        var empty = document.createElement('span');
+        empty.className = 'il-chip empty-state';
+        empty.textContent = '没有有效锚文本(全部被停用词过滤)';
+        els.anchorChips.appendChild(empty);
+      } else {
+        var top30 = freqArr.slice(0,30);
+        for (var j=0;j<top30.length;j++) {
+          var f = top30[j];
+          var chip = document.createElement('span');
+          chip.className = 'il-chip';
+          var txt = f.anchor.length>30 ? f.anchor.slice(0,30)+'…' : f.anchor;
+          chip.innerHTML = '<span class="il-chip-cnt">'+f.count+'</span> '+escapeHTML(txt);
+          els.anchorChips.appendChild(chip);
+        }
+      }
+
+      els.anchorTable.innerHTML = '';
+      var suspicious = freqArr.filter(function(x){return x.count>=3 || x.anchor.length>=40;}).slice(0,30);
+      if (suspicious.length===0) { els.anchorTable.innerHTML = '<tr><td colspan="4" class="il-empty">没有发现重复锚文本 — 健康 ✓</td></tr>'; }
+      else {
+        for (var n=0;n<suspicious.length;n++) {
+          var s = suspicious[n];
+          var advice = s.count>=5 ? '<span class="il-badge err">过度重复</span>' : (s.count>=3 ? '<span class="il-badge warn">重复</span>' : '<span class="il-badge info">过长</span>');
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>'+(n+1)+'</td><td>'+escapeHTML(s.anchor)+'</td><td class="il-num">'+s.count+'</td><td>'+advice+'</td>';
+          els.anchorTable.appendChild(tr);
+        }
+      }
+      els.anchorCard.style.display = 'block';
+    }
+
+    // ----- §5 Depth + Broken -----
+    function renderDepth() {
+      var buckets={1:0,2:0,3:0,4:0,5:0,'6+':0}, internalCount=0;
+      for (var i=0;i<state.links.length;i++) {
+        var l=state.links[i];
+        if (l.isInternal!==true) continue;
+        internalCount++;
+        var d=l.depth, key = d>=6 ? '6+' : d;
+        buckets[key]++;
+      }
+      var maxVal=0, keys=[1,2,3,4,5,'6+'];
+      for (var k=0;k<keys.length;k++) if (buckets[keys[k]]>maxVal) maxVal=buckets[keys[k]];
+
+      els.depthBars.innerHTML = '';
+      if (internalCount===0) {
+        els.depthBars.innerHTML = '<p class="il-hint">没有内部链接,无法计算深度分布。</p>';
+        els.depthHint.textContent = '';
+      } else {
+        for (var m=0;m<keys.length;m++) {
+          var key=keys[m], cnt=buckets[key];
+          if (cnt===0) continue;
+          var pct = maxVal>0 ? Math.round(cnt/maxVal*100) : 0;
+          var labelText = key===1 ? '1 段(首页)' : (key==='6+' ? '6+ 段(深层)' : key+' 段');
+          var depthCls = key==='6+' ? 'depth-6' : key;
+          var row = document.createElement('div');
+          row.className = 'il-bar-row';
+          row.innerHTML = '<div class="il-bar-label">'+labelText+'</div><div class="il-bar-track"><div class="il-bar-fill '+depthCls+'" style="width:'+pct+'%"></div></div><div class="il-bar-val">'+cnt+' ('+Math.round(cnt/internalCount*100)+'%)</div>';
+          els.depthBars.appendChild(row);
+        }
+        var shallow = buckets[1]+buckets[2]+buckets[3];
+        var shallowPct = Math.round(shallow/internalCount*100);
+        els.depthHint.textContent = '总计 '+internalCount+' 个内部链接。浅层(≤3 段)'+shallowPct+'%,深层(≥4 段)'+(100-shallowPct)+'%。SEO 推荐 80% 内部链接指向 ≤3 段路径。';
+      }
+      els.depthCard.style.display = 'block';
+      els.exportCard.style.display = 'block';
+    }
+
+    function renderBrokenTable() {
+      els.brokenTable.innerHTML = '';
+      var entries = Object.keys(state.brokenResults);
+      if (entries.length===0) { els.brokenTable.innerHTML = '<tr><td colspan="5" class="il-empty">尚未检测。点击"检测死链"开始 HEAD 请求。</td></tr>'; return; }
+      entries.sort(function(a,b){
+        var ra=state.brokenResults[a], rb=state.brokenResults[b];
+        var sa=ra.ok?1:0, sb=rb.ok?1:0;
+        if (sa!==sb) return sa-sb;
+        return (ra.status||999)-(rb.status||999);
+      });
+      var brokenCount=0;
+      for (var i=0;i<entries.length;i++) {
+        var url=entries[i], r=state.brokenResults[url];
+        if (!r.ok) brokenCount++;
+        var statusBadge;
+        if (r.err) statusBadge = '<span class="il-badge err">⚠️ '+escapeHTML(r.err)+'</span>';
+        else if (r.ok) statusBadge = '<span class="il-badge ok">✓ OK</span>';
+        else if (r.status===404) statusBadge = '<span class="il-badge err">404 死链</span>';
+        else if (r.status>=500) statusBadge = '<span class="il-badge err">'+r.status+' 服务器错</span>';
+        else if (r.status>=400) statusBadge = '<span class="il-badge err">'+r.status+' 客户端错</span>';
+        else if (r.status>=300) statusBadge = '<span class="il-badge warn">'+r.status+' 重定向</span>';
+        else statusBadge = '<span class="il-badge neutral">'+(r.status||'?')+'</span>';
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>'+(i+1)+'</td><td class="il-url">'+escapeHTML(url)+'</td><td>'+statusBadge+'</td><td class="il-num">'+(r.status||'—')+'</td><td class="il-num">'+(r.ms!=null?r.ms+' ms':'—')+'</td>';
+        els.brokenTable.appendChild(tr);
+      }
+      els.brokenStatus.textContent = '已完成:'+entries.length+' 个,'+brokenCount+' 个死链';
+      els.brokenStatus.className = brokenCount>0 ? 'il-badge err' : 'il-badge ok';
+    }
+
+    // ----- Broken link detector (HEAD + 5s AbortController timeout) -----
+    function detectBroken() {
+      if (state.links.length===0) { toast('请先分析链接','warn'); return; }
+      var urls={};
+      for (var i=0;i<state.links.length;i++) {
+        var l=state.links[i];
+        if (l.isInternal===true && l.href) urls[l.href]=true;
+      }
+      var list = Object.keys(urls);
+      if (list.length===0) { toast('没有内部链接可检测','warn'); return; }
+      var toTest = list.slice(0, 50);
+      state.brokenResults = {};
+      els.brokenStatus.textContent = '检测中 0/'+toTest.length;
+      els.brokenStatus.className = 'il-badge info';
+      els.brokenBtn.disabled = true;
+      showProgress(0, '检测 0/'+toTest.length);
+
+      var done=0;
+      function head(url, method) {
+        var controller = (typeof AbortController!=='undefined') ? new AbortController() : null;
+        var timeoutId = setTimeout(function(){ if (controller) controller.abort(); }, 5000);
+        var t0 = Date.now();
+        var opts = { method:method, redirect:'follow', cache:'no-store', mode:'cors' };
+        if (controller) opts.signal = controller.signal;
+        return fetch(url, opts).then(function(resp){
+          clearTimeout(timeoutId);
+          return { ok:resp.ok, status:resp.status, ms:Date.now()-t0 };
+        }).catch(function(err){
+          clearTimeout(timeoutId);
+          var isAbort = err && (err.name==='AbortError'||err.name==='TimeoutError');
+          return { ok:false, status:0, ms:Date.now()-t0, err:isAbort?'timeout':((err&&err.message)||'Failed') };
+        });
+      }
+
+      function next() {
+        if (done>=toTest.length) {
+          hideProgress(); els.brokenBtn.disabled = false; renderBrokenTable();
+          var failCount=0;
+          for (var k=0;k<toTest.length;k++) if (!state.brokenResults[toTest[k]].ok) failCount++;
+          toast('完成 '+toTest.length+' 个检测,'+failCount+' 个异常', failCount>0?'warn':'success');
+          return;
+        }
+        var url = toTest[done];
+        head(url, 'HEAD').then(function(r){
+          // Fallback to GET if HEAD is blocked or fails network-wide
+          if (!r.ok && !r.err && r.status===0) {
+            return head(url, 'GET');
+          }
+          return r;
+        }).then(function(r){
+          state.brokenResults[url] = r;
+          done++;
+          var pct = Math.round(done/toTest.length*100);
+          els.brokenStatus.textContent = '检测中 '+done+'/'+toTest.length;
+          showProgress(pct, '检测 '+done+'/'+toTest.length);
+          setTimeout(next, 40);
+        });
+      }
+      next();
+    }
+
+    // ----- Main analyze flow -----
+    function analyzeFromHTML(html, baseURL) {
+      state.html = html; state.baseURL = baseURL;
+      state.links = parseLinks(html, baseURL);
+      state.brokenResults = {};
+      state.lastAnalyzed = Date.now();
+      if (state.links.length===0) { toast('未识别到任何链接','warn'); return; }
+      renderOverview(); renderIntext(); renderAnchors(); renderDepth(); renderBrokenTable();
+      try { els.overviewCard.scrollIntoView({behavior:'smooth',block:'start'}); } catch(e) {}
+      toast('已分析 '+state.links.length+' 个链接','success');
+    }
+
+    function analyzeFromURL() {
+      var url = els.urlInput.value.trim();
+      if (!url) { toast('请输入 URL','warn'); return; }
+      if (!/^https?:\/\//i.test(url)) { toast('URL 必须以 http:// 或 https:// 开头','error'); return; }
+      setStatus('抓取中…',true); els.analyzeBtn.disabled = true;
+      showProgress(10, '正在抓取 '+url);
+      var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+      var tId = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 8000);
+      var opts = { method:'GET', redirect:'follow', cache:'no-store' };
+      if (ctrl) opts.signal = ctrl.signal;
+      fetch(url, opts).then(function(r){
+        clearTimeout(tId);
+        if (!r.ok) throw new Error('HTTP '+r.status);
+        showProgress(50, '解析 HTML…'); return r.text();
+      }).then(function(html){
+        showProgress(80, '分析链接…');
+        analyzeFromHTML(html, url);
+        setStatus('就绪 (URL: '+url+')',false); hideProgress(); els.analyzeBtn.disabled = false;
+      }).catch(function(err){
+        clearTimeout(tId); hideProgress(); els.analyzeBtn.disabled = false;
+        var isAbort = err && (err.name==='AbortError'||err.name==='TimeoutError');
+        var msg = isAbort ? '抓取超时(8s)— 通常因 CORS。改用 HTML 粘贴模式。' : '抓取失败: '+((err&&err.message)||'unknown')+'。改用 HTML 粘贴。';
+        toast(msg,'error'); setStatus('抓取失败',false);
+      });
+    }
+
+    function analyzeFromPaste() {
+      var html = els.htmlInput.value.trim();
+      if (!html) { toast('请粘贴 HTML','warn'); return; }
+      var baseURL = null;
+      try {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var base = doc.querySelector('base[href]');
+        if (base) baseURL = base.getAttribute('href');
+      } catch(e) {}
+      analyzeFromHTML(html, baseURL);
+      setStatus(baseURL ? ('就绪 (base: '+baseURL+')') : '就绪 (无 base URL,深度按相对路径)',false);
+    }
+
+    // ----- Tabs -----
+    function setupTabs() {
+      var tabs = document.querySelectorAll('#il-tool .il-tab');
+      for (var i=0;i<tabs.length;i++) {
+        tabs[i].addEventListener('click', function(){
+          var name = this.getAttribute('data-tab');
+          for (var j=0;j<tabs.length;j++) {
+            var active = tabs[j].getAttribute('data-tab')===name;
+            tabs[j].classList.toggle('active',active);
+          }
+          var panes = document.querySelectorAll('#il-tool .il-tab-pane');
+          for (var k=0;k<panes.length;k++) panes[k].classList.toggle('active', panes[k].getAttribute('data-pane')===name);
+        });
+      }
+    }
+
+    // ----- CSV / JSON export -----
+    function downloadCSV(name, rows) {
+      var csv = rows.map(function(r){return r.map(escapeCSV).join(',');}).join('\r\n');
+      var blob = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }
+    function exportLinksCSV() {
+      if (state.links.length===0) { toast('暂无数据','warn'); return; }
+      var rows = [['#','URL','Raw Href','Anchor Text','Internal','Depth','Nofollow','Rel']];
+      for (var i=0;i<state.links.length;i++) {
+        var l=state.links[i];
+        rows.push([i+1, l.href||'', l.raw||'', l.anchor||'', l.isInternal===true?'yes':(l.isInternal===false?'no':'unknown'), l.depth||0, l.nofollow?'yes':'no', l.rel||'']);
+      }
+      downloadCSV('internal-link-report-'+Date.now()+'.csv', rows);
+      toast('已导出 '+state.links.length+' 个链接','success');
+    }
+    function exportBrokenCSV() {
+      var entries = Object.keys(state.brokenResults);
+      if (entries.length===0) { toast('请先运行死链检测','warn'); return; }
+      var rows = [['URL','Status','OK','Response Time (ms)','Error']];
+      for (var i=0;i<entries.length;i++) {
+        var u=entries[i], r=state.brokenResults[u];
+        rows.push([u, r.status||0, r.ok?'yes':'no', r.ms!=null?r.ms:'', r.err||'']);
+      }
+      downloadCSV('broken-links-'+Date.now()+'.csv', rows);
+      toast('已导出 '+entries.length+' 个检测结果','success');
+    }
+    function exportAnchorCSV() {
+      if (state.links.length===0) { toast('暂无数据','warn'); return; }
+      var freq={};
+      for (var i=0;i<state.links.length;i++) {
+        var a=(state.links[i].anchor||'').trim();
+        if (!a) continue;
+        freq[a]=(freq[a]||0)+1;
+      }
+      var arr = Object.keys(freq).map(function(k){return [k, freq[k]];}).sort(function(a,b){return b[1]-a[1];});
+      var rows = [['Anchor Text','Count']].concat(arr);
+      downloadCSV('anchor-text-frequency-'+Date.now()+'.csv', rows);
+      toast('已导出 '+arr.length+' 个唯一锚文本','success');
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+    function exportJSON() {
+      if (state.links.length===0) { toast('暂无数据','warn'); return; }
+      var summary = {
+        generatedAt:new Date().toISOString(),
+        baseURL:state.baseURL,
+        totalLinks:state.links.length,
+        internal:state.links.filter(function(l){return l.isInternal===true;}).length,
+        external:state.links.filter(function(l){return l.isInternal===false;}).length,
+        nofollow:state.links.filter(function(l){return l.nofollow;}).length,
+        broken:Object.keys(state.brokenResults).filter(function(k){return !state.brokenResults[k].ok;}).length
+      };
+      var json = JSON.stringify(summary, null, 2);
+      var done = function(){ toast('已复制 JSON 到剪贴板','success'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(done).catch(function(){ fallbackCopy(json); done(); });
+      } else { fallbackCopy(json); done(); }
+    }
+
+    // ----- Sample HTML (8 internal + 4 external + repeated anchor spam) -----
+    var SAMPLE_HTML = '<!DOCTYPE html><html><head><title>SEO Guide 2026</title></head><body>\n'
+      + '<nav><a href="/">Home</a> <a href="/about/">About</a> <a href="/blog/seo-guide/">SEO Guide</a> <a href="/contact">Contact</a></nav>\n'
+      + '<main><h1>SEO Guide 2026</h1>\n'
+      + '<p>Welcome to our <a href="/blog/seo-guide/">SEO Guide</a>. This guide covers everything you need.</p>\n'
+      + '<p>For more details, <a href="/blog/seo-guide/" rel="nofollow">click here</a> or <a href="/about/">learn more</a>.</p>\n'
+      + '<p>Check out <a href="https://www.google.com">Google</a>, <a href="https://www.bing.com" rel="nofollow">Bing</a>, <a href="https://ahrefs.com">Ahrefs</a>.</p>\n'
+      + '<p>Read our <a href="/blog/seo-guide/">SEO Guide</a> again — the best <a href="/blog/seo-guide/">SEO Guide</a> you will ever need.</p>\n'
+      + '<ul><li><a href="/products/widget/">Widget</a></li><li><a href="/products/widget/pro/">Widget Pro</a></li>'
+      + '<li><a href="/products/widget/pro/v2/">Widget Pro V2</a></li><li><a href="/products/widget/pro/v2/specs/">Widget Pro V2 Specs</a></li></ul>\n'
+      + '<a href="https://twitter.com/webpenson" rel="nofollow">Follow us</a>\n'
+      + '<a href="https://example.com/blog/seo-guide/">External duplicate</a>\n'
+      + '</main><footer><a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></footer></body></html>';
+
+    // ----- Init -----
+    setupTabs();
+    els.analyzeBtn.addEventListener('click', function(){
+      var activeTab = document.querySelector('#il-tool .il-tab.active');
+      var mode = activeTab ? activeTab.getAttribute('data-tab') : 'url';
+      if (mode==='url') analyzeFromURL(); else analyzeFromPaste();
+    });
+    els.sampleBtn.addEventListener('click', function(){
+      els.htmlInput.value = SAMPLE_HTML;
+      var htmlTab = document.querySelector('#il-tool .il-tab[data-tab="html"]');
+      if (htmlTab) htmlTab.click();
+      toast('已加载示例 HTML(8 内部 + 4 外部 + 重复锚文本)','success');
+    });
+    els.clearBtn.addEventListener('click', function(){
+      els.urlInput.value=''; els.htmlInput.value='';
+      state.links=[]; state.brokenResults={};
+      els.overviewCard.style.display='none';
+      els.intextCard.style.display='none';
+      els.anchorCard.style.display='none';
+      els.depthCard.style.display='none';
+      els.exportCard.style.display='none';
+      els.brokenTable.innerHTML = '<tr><td colspan="5" class="il-empty">尚未检测。点击"检测死链"开始 HEAD 请求。</td></tr>';
+      els.brokenStatus.textContent = '未检测'; els.brokenStatus.className = 'il-badge info';
+      setStatus('就绪',false);
+      toast('已清空','success');
+    });
+    els.brokenBtn.addEventListener('click', detectBroken);
+    els.exportCsvBtn.addEventListener('click', exportLinksCSV);
+    els.exportBrokenCsvBtn.addEventListener('click', exportBrokenCSV);
+    els.exportAnchorCsvBtn.addEventListener('click', exportAnchorCSV);
+    els.exportJsonBtn.addEventListener('click', exportJSON);
+
+    setStatus('就绪',false);
+  })();
+  </script>
+</div>
