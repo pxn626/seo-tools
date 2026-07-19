@@ -1,0 +1,483 @@
+<div class="tool-container" id="robots-tool">
+  <style>
+    #robots-tool { max-width: 920px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    #robots-tool .rt-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 16px; }
+    #robots-tool .rt-section-title { font-size: 16px; font-weight: 700; color: #1f2937; margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px; }
+    #robots-tool .rt-section-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 13px; font-weight: 700; }
+    #robots-tool .rt-hint { font-size: 12px; color: #6b7280; margin: 0 0 12px 0; line-height: 1.5; }
+    #robots-tool .rt-hint.warn { color: #c2410c; }
+
+    /* User-agent buttons */
+    #robots-tool .rt-ua-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    #robots-tool .rt-ua-btn { padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; color: #374151; transition: all 0.15s; }
+    #robots-tool .rt-ua-btn:hover { border-color: #2563eb; color: #2563eb; }
+    #robots-tool .rt-ua-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+    #robots-tool .rt-custom-ua-wrap { margin-top: 10px; }
+    #robots-tool .rt-input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #robots-tool .rt-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    /* Chips */
+    #robots-tool .rt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    #robots-tool .rt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; font-size: 13px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; cursor: pointer; user-select: none; transition: all 0.15s; color: #374151; }
+    #robots-tool .rt-chip:hover { border-color: #ef4444; color: #ef4444; }
+    #robots-tool .rt-chip.active { background: #fef2f2; border-color: #ef4444; color: #b91c1c; font-weight: 600; }
+    #robots-tool .rt-chip.active::before { content: "✕ "; font-weight: 700; }
+    #robots-tool .rt-add-row { display: flex; gap: 8px; margin-top: 4px; }
+    #robots-tool .rt-add-row .rt-input { flex: 1; }
+    #robots-tool .rt-btn-mini { padding: 10px 16px; border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    #robots-tool .rt-btn-mini:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    #robots-tool .rt-added-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    #robots-tool .rt-added-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; color: #075985; }
+    #robots-tool .rt-added-item .rt-del { margin-left: auto; background: none; border: none; color: #dc2626; cursor: pointer; font-size: 16px; padding: 0 4px; line-height: 1; }
+
+    /* Crawl-delay + sitemap */
+    #robots-tool .rt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { #robots-tool .rt-grid { grid-template-columns: 1fr; } }
+    #robots-tool .rt-field label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    #robots-tool .rt-field .rt-subnote { font-size: 11px; color: #6b7280; margin-top: 4px; line-height: 1.4; }
+    #robots-tool .rt-field input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+
+    /* Preview */
+    #robots-tool .rt-preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    #robots-tool .rt-actions { display: flex; gap: 8px; }
+    #robots-tool .rt-btn { padding: 8px 16px; border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    #robots-tool .rt-btn:hover { border-color: #2563eb; color: #2563eb; }
+    #robots-tool .rt-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    #robots-tool .rt-btn.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    #robots-tool .rt-btn.success-flash { background: #16a34a; color: #fff; border-color: #16a34a; }
+    #robots-tool .rt-preview { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word; overflow-x: auto; max-height: 480px; overflow-y: auto; }
+    #robots-tool .rt-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 9999; }
+    #robots-tool .rt-toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+
+    @media (prefers-color-scheme: dark) {
+      #robots-tool .rt-card { background: #1e293b; border-color: #334155; }
+      #robots-tool .rt-section-title, #robots-tool .rt-field label { color: #e2e8f0; }
+      #robots-tool .rt-hint { color: #94a3b8; }
+      #robots-tool .rt-hint.warn { color: #fdba74; }
+      #robots-tool .rt-input, #robots-tool .rt-field input[type="number"] { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+      #robots-tool .rt-ua-btn { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #robots-tool .rt-ua-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+      #robots-tool .rt-ua-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+      #robots-tool .rt-chip { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #robots-tool .rt-chip.active { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
+      #robots-tool .rt-added-item { background: #082f49; border-color: #0c4a6e; color: #bae6fd; }
+      #robots-tool .rt-btn { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+      #robots-tool .rt-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+    }
+  </style>
+
+  <!-- Section 1: User-agent -->
+  <div class="rt-card">
+    <div class="rt-section-title"><span class="rt-section-num">1</span> 选择目标爬虫 (User-agent)</div>
+    <p class="rt-hint">点击切换生效的 user-agent;选择 "Custom" 后可在下方输入自定义 UA 字符串。</p>
+    <div class="rt-ua-row" id="rt-ua-row"></div>
+    <div class="rt-custom-ua-wrap" id="rt-custom-ua-wrap" style="display:none;">
+      <input type="text" class="rt-input" id="rt-custom-ua-input" placeholder="例如:Googlebot-Image 或 MyCustomBot">
+    </div>
+  </div>
+
+  <!-- Section 2: Disallow -->
+  <div class="rt-card">
+    <div class="rt-section-title"><span class="rt-section-num">2</span> 屏蔽路径 (Disallow)</div>
+    <p class="rt-hint">点击 chip 即可加入/移除;也可在下方输入自定义路径并按 "添加"。</p>
+    <div class="rt-chips" id="rt-disallow-chips"></div>
+    <div class="rt-add-row">
+      <input type="text" class="rt-input" id="rt-disallow-custom-input" placeholder="/your/custom/path/">
+      <button type="button" class="rt-btn-mini" id="rt-disallow-add-btn">添加</button>
+    </div>
+    <div class="rt-added-list" id="rt-disallow-list"></div>
+  </div>
+
+  <!-- Section 3: Allow -->
+  <div class="rt-card">
+    <div class="rt-section-title"><span class="rt-section-num">3</span> 放行路径 (Allow) <span style="font-weight:400;font-size:13px;color:#6b7280;">— 可选,用于覆盖 Disallow</span></div>
+    <p class="rt-hint">添加 Allow 规则覆盖上面 Disallow 中的某些子路径,例如:<code>Allow: /wp-admin/admin-ajax.php</code></p>
+    <div class="rt-add-row">
+      <input type="text" class="rt-input" id="rt-allow-custom-input" placeholder="/wp-admin/admin-ajax.php">
+      <button type="button" class="rt-btn-mini" id="rt-allow-add-btn">添加</button>
+    </div>
+    <div class="rt-added-list" id="rt-allow-list"></div>
+  </div>
+
+  <!-- Section 4: Crawl-delay + Sitemap -->
+  <div class="rt-card">
+    <div class="rt-section-title"><span class="rt-section-num">4</span> 抓取间隔 + Sitemap</div>
+    <div class="rt-grid">
+      <div class="rt-field">
+        <label for="rt-crawl-delay">Crawl-delay (秒)</label>
+        <input type="number" id="rt-crawl-delay" min="0" max="86400" step="1" value="0" placeholder="留空 = 不设置">
+        <p class="rt-subnote">⚠ Google 忽略此参数;Bing / Yandex 尊重。建议:1-10 秒,激进站可设 1,保守站 5-10。</p>
+      </div>
+      <div class="rt-field">
+        <label for="rt-sitemap">Sitemap URL</label>
+        <input type="url" id="rt-sitemap" placeholder="https://example.com/sitemap.xml">
+        <p class="rt-subnote" id="rt-sitemap-subnote">默认填入当前域名 + /sitemap.xml</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Preview + Actions -->
+  <div class="rt-card">
+    <div class="rt-preview-header">
+      <div class="rt-section-title" style="margin:0;"><span class="rt-section-num">5</span> 实时预览</div>
+      <div class="rt-actions">
+        <button type="button" class="rt-btn" id="rt-copy-btn">📋 复制</button>
+        <button type="button" class="rt-btn primary" id="rt-download-btn">⬇ 下载 robots.txt</button>
+      </div>
+    </div>
+    <pre class="rt-preview" id="rt-preview"></pre>
+  </div>
+
+  <div class="rt-toast" id="rt-toast">已复制到剪贴板</div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    // ========== 数据模型 ==========
+    var UA_PRESETS = [
+      { id: 'googlebot', label: 'Googlebot', ua: 'Googlebot' },
+      { id: 'bingbot',   label: 'Bingbot',   ua: 'Bingbot'   },
+      { id: 'baidu',     label: 'Baiduspider', ua: 'Baiduspider' },
+      { id: 'all',       label: 'All Bots (*)', ua: '*'       },
+      { id: 'custom',    label: 'Custom',     ua: ''         }
+    ];
+
+    var DISALLOW_PRESETS = [
+      '/wp-admin/', '/wp-includes/', '/xmlrpc.php', '/feed/',
+      '/trackback/', '/?s=', '/search/', '/tag/', '/category/',
+      '/author/', '/page/', '/cart/', '/checkout/', '/my-account/',
+      '/thank-you/', '/go/', '/print/'
+    ];
+
+    // ========== 状态 ==========
+    var state = {
+      uaId: 'googlebot',
+      customUA: '',
+      disallowPresets: { '/wp-admin/': true, '/search/': true },  // 默认勾选
+      disallowCustom: [],
+      allowCustom: [],
+      crawlDelay: 0,
+      sitemap: ''
+    };
+
+    // 自动检测 origin + 提示 localhost
+    var origin = (typeof window !== 'undefined' && window.location && window.location.origin) || '';
+    if (origin && origin.indexOf('localhost') === -1 && origin.indexOf('127.0.0.1') === -1) {
+      state.sitemap = origin.replace(/\/$/, '') + '/sitemap.xml';
+    } else {
+      state.sitemap = '';
+      var subnote = document.getElementById('rt-sitemap-subnote');
+      if (subnote) {
+        subnote.className = 'rt-subnote rt-hint warn';
+        subnote.innerHTML = '⚠ 检测到本地开发环境 (localhost/127.0.0.1),sitemap 默认值已留空 — 上线前请填入真实域名。';
+      }
+    }
+
+    // ========== DOM 引用 ==========
+    var $uaRow       = document.getElementById('rt-ua-row');
+    var $customUAWrap = document.getElementById('rt-custom-ua-wrap');
+    var $customUAInput = document.getElementById('rt-custom-ua-input');
+    var $discChips   = document.getElementById('rt-disallow-chips');
+    var $discInput   = document.getElementById('rt-disallow-custom-input');
+    var $discAddBtn  = document.getElementById('rt-disallow-add-btn');
+    var $discList    = document.getElementById('rt-disallow-list');
+    var $allowInput  = document.getElementById('rt-allow-custom-input');
+    var $allowAddBtn = document.getElementById('rt-allow-add-btn');
+    var $allowList   = document.getElementById('rt-allow-list');
+    var $crawlDelay  = document.getElementById('rt-crawl-delay');
+    var $sitemap     = document.getElementById('rt-sitemap');
+    var $preview     = document.getElementById('rt-preview');
+    var $copyBtn     = document.getElementById('rt-copy-btn');
+    var $dlBtn       = document.getElementById('rt-download-btn');
+    var $toast       = document.getElementById('rt-toast');
+
+    // ========== XSS 安全: 转义 ==========
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ========== UA 按钮渲染 ==========
+    function renderUAButtons() {
+      $uaRow.innerHTML = '';
+      UA_PRESETS.forEach(function(p){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rt-ua-btn' + (state.uaId === p.id ? ' active' : '');
+        btn.textContent = p.label;
+        btn.setAttribute('data-ua-id', p.id);
+        btn.addEventListener('click', function(){
+          state.uaId = p.id;
+          renderUAButtons();
+          renderPreview();
+        });
+        $uaRow.appendChild(btn);
+      });
+      $customUAWrap.style.display = (state.uaId === 'custom') ? 'block' : 'none';
+    }
+
+    // ========== Disallow chips 渲染 ==========
+    function renderDisallowChips() {
+      $discChips.innerHTML = '';
+      DISALLOW_PRESETS.forEach(function(path){
+        var chip = document.createElement('span');
+        chip.className = 'rt-chip' + (state.disallowPresets[path] ? ' active' : '');
+        // textContent → XSS 安全
+        chip.textContent = path;
+        chip.setAttribute('role', 'button');
+        chip.setAttribute('tabindex', '0');
+        chip.addEventListener('click', function(){ toggleDisallowPreset(path); });
+        chip.addEventListener('keydown', function(e){
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDisallowPreset(path); }
+        });
+        $discChips.appendChild(chip);
+      });
+    }
+
+    function toggleDisallowPreset(path) {
+      if (state.disallowPresets[path]) {
+        delete state.disallowPresets[path];
+      } else {
+        state.disallowPresets[path] = true;
+      }
+      renderDisallowChips();
+      renderDisallowList();
+      renderPreview();
+    }
+
+    // ========== 自定义路径列表渲染 ==========
+    function renderPathList(container, arr, onDelete) {
+      container.innerHTML = '';
+      if (arr.length === 0) return;
+      arr.forEach(function(path, idx){
+        var item = document.createElement('div');
+        item.className = 'rt-added-item';
+        // textContent 防 XSS
+        var span = document.createElement('span');
+        span.textContent = path;
+        item.appendChild(span);
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'rt-del';
+        del.setAttribute('aria-label', '删除');
+        del.textContent = '✕';
+        del.addEventListener('click', function(){ onDelete(idx); });
+        item.appendChild(del);
+
+        container.appendChild(item);
+      });
+    }
+
+    function renderDisallowList() {
+      renderPathList($discList, state.disallowCustom, function(idx){
+        state.disallowCustom.splice(idx, 1);
+        renderDisallowList();
+        renderPreview();
+      });
+    }
+
+    function renderAllowList() {
+      renderPathList($allowList, state.allowCustom, function(idx){
+        state.allowCustom.splice(idx, 1);
+        renderAllowList();
+        renderPreview();
+      });
+    }
+
+    // ========== 添路径 ==========
+    function addPath(target, input) {
+      var v = (input.value || '').trim();
+      if (!v) {
+        input.focus();
+        return;
+      }
+      // 简单规范化:确保以 / 开头
+      if (v.charAt(0) !== '/' && v.charAt(0) !== '*') v = '/' + v;
+      // 防重复
+      var all = state.disallowPresets;
+      var combined = Object.keys(all).concat(state.disallowCustom).concat(state.allowCustom);
+      if (combined.indexOf(v) !== -1) {
+        showToast('该路径已存在', true);
+        return;
+      }
+      if (target === 'disallow') {
+        state.disallowCustom.push(v);
+        renderDisallowList();
+      } else {
+        state.allowCustom.push(v);
+        renderAllowList();
+      }
+      input.value = '';
+      input.focus();
+      renderPreview();
+    }
+
+    // ========== 生成 robots.txt 文本 ==========
+    function buildOutput() {
+      var lines = [];
+      var ua = '';
+      if (state.uaId === 'custom') {
+        ua = (state.customUA || '').trim();
+      } else {
+        var preset = UA_PRESETS.filter(function(p){ return p.id === state.uaId; })[0];
+        ua = preset ? preset.ua : '*';
+      }
+      if (!ua) ua = '*';
+
+      lines.push('# robots.txt - Generated by seo.webpenson.com');
+      lines.push('# https://seo.webpenson.com/tools/robots-txt-generator/');
+      lines.push('');
+      lines.push('User-agent: ' + ua);
+
+      var allDisallow = Object.keys(state.disallowPresets).concat(state.disallowCustom);
+      allDisallow.forEach(function(p){
+        if (!p) return;
+        lines.push('Disallow: ' + p);
+      });
+
+      state.allowCustom.forEach(function(p){
+        if (!p) return;
+        lines.push('Allow: ' + p);
+      });
+
+      var delay = parseInt(state.crawlDelay, 10);
+      if (!isNaN(delay) && delay > 0) {
+        lines.push('Crawl-delay: ' + delay);
+      }
+
+      var sm = (state.sitemap || '').trim();
+      if (sm) {
+        if (sm.indexOf('http://') !== 0 && sm.indexOf('https://') !== 0) {
+          sm = 'https://' + sm;
+        }
+        lines.push('');
+        lines.push('Sitemap: ' + sm);
+      }
+
+      return lines.join('\n') + '\n';
+    }
+
+    function renderPreview() {
+      $preview.textContent = buildOutput();
+    }
+
+    // ========== 复制 ==========
+    function copyText(text) {
+      // 优先 clipboard API
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      // fallback: execCommand
+      return new Promise(function(resolve, reject){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) resolve(); else reject(new Error('execCommand failed'));
+        } catch (e) {
+          document.body.removeChild(ta);
+          reject(e);
+        }
+      });
+    }
+
+    // ========== 下载 ==========
+    function downloadFile(text, filename) {
+      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // ========== Toast ==========
+    var toastTimer = null;
+    function showToast(msg, isErr) {
+      $toast.textContent = msg;
+      $toast.style.background = isErr ? '#dc2626' : '#16a34a';
+      $toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){
+        $toast.classList.remove('show');
+      }, 1800);
+    }
+
+    // ========== 事件绑定 ==========
+    $customUAInput.addEventListener('input', function(){
+      state.customUA = this.value;
+      renderPreview();
+    });
+
+    $discInput.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); addPath('disallow', this); }
+    });
+    $discAddBtn.addEventListener('click', function(){
+      addPath('disallow', $discInput);
+    });
+
+    $allowInput.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); addPath('allow', this); }
+    });
+    $allowAddBtn.addEventListener('click', function(){
+      addPath('allow', $allowInput);
+    });
+
+    $crawlDelay.addEventListener('input', function(){
+      var v = parseInt(this.value, 10);
+      state.crawlDelay = isNaN(v) ? 0 : v;
+      renderPreview();
+    });
+
+    $sitemap.addEventListener('input', function(){
+      state.sitemap = this.value;
+      renderPreview();
+    });
+
+    $copyBtn.addEventListener('click', function(){
+      var txt = buildOutput();
+      copyText(txt).then(function(){
+        var orig = $copyBtn.textContent;
+        $copyBtn.textContent = '✓ 已复制';
+        $copyBtn.classList.add('success-flash');
+        setTimeout(function(){
+          $copyBtn.textContent = orig;
+          $copyBtn.classList.remove('success-flash');
+        }, 1400);
+      }).catch(function(){
+        showToast('复制失败,请手动选择文本', true);
+      });
+    });
+
+    $dlBtn.addEventListener('click', function(){
+      downloadFile(buildOutput(), 'robots.txt');
+      showToast('已下载 robots.txt');
+    });
+
+    // ========== 初始化 ==========
+    $sitemap.value = state.sitemap;
+    $customUAInput.value = '';
+    renderUAButtons();
+    renderDisallowChips();
+    renderDisallowList();
+    renderAllowList();
+    renderPreview();
+  })();
+  </script>
+</div>
