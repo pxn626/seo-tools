@@ -35,12 +35,12 @@ translationKey: "og_preview_debugger"
 - **5 平台同步预览** — Facebook、Twitter / X、LinkedIn、Discord、Slack 五大平台卡片实时渲染,改一个字段五个预览同步刷新,告别来回切换截图。
 - **og:image 尺寸自动校验** — 推荐 **1200×630 像素**(1.91:1 黄金比例),自动检测图片尺寸并给绿/橙/红评级:完美匹配、比例对但尺寸偏小、比例错或图太小、加载失败。
 - **调试不只是预览** — 大多数工具只能"看看效果",本工具额外**诊断问题**:缺失标签红色提示(`Missing og:image — Facebook won't show preview`)、长度超限橙色警告(`og:title 95 chars > 95, Twitter will truncate`)、图片比例不对给出推荐尺寸。
-- **3 种输入模式** — 手动输入(默认,100% 可靠)、URL 抓取(粘贴目标页面 URL 自动解析 og:* 标签)、HTML 粘贴(开发者友好,粘贴 `<meta>` 片段直接看效果)。
+- **3 种输入模式** — 手动输入(默认,100% 可靠)、粘贴 HTML(开发者友好,粘贴 `<meta>` 片段直接看效果)、抓取 URL(浏览器内通过 CORS 代理自动解析 og:* 标签)。**注意:抓取 URL Tab 当前因公共 CORS 代理不可用暂时禁用**(详见 FAQ),恢复前请用前两种模式。
 - **100% 纯前端,数据不上传** — 所有预览在浏览器本地完成,服务器不接收任何输入。适合敏感 SEO 词分析、竞品链接研究、未公开页面预览。
 
 ### 3 步使用指南
 
-1. **粘贴或输入 OG 标签** — 选择"手动输入"Tab,填写 `og:title`、`og:description`、`og:image`、`og:url` 四个字段;或切到"粘贴 HTML"粘贴 `<meta>` 片段,工具自动解析 og 标签并回填。
+1. **粘贴或输入 OG 标签** — 选择"手动输入"Tab,填写 `og:title`、`og:description`、`og:image`、`og:url` 四个字段;或切到"粘贴 HTML"粘贴 `<meta>` 片段,工具自动解析 og 标签并回填。"抓取 URL"Tab 当前因公共 CORS 代理不可用暂时灰掉,推荐用"粘贴 HTML"替代(浏览器打开目标页面 → `Ctrl+U` 查看源码 → 搜索 `og:` → 复制整段 `<meta>`)。
 2. **查看 5 平台预览** — 工具实时显示 Facebook、Twitter、LinkedIn、Discord、Slack 五个平台的链接卡片效果,改任何字段所有预览同步刷新。
 3. **根据调试面板修复** — 底部调试面板列出 4 类信息(检测到的标签 / 缺失标签 / 长度警告 / 图片校验),逐项修复后再分享。
 
@@ -171,6 +171,17 @@ Discord 和 Slack 都读 og:* 标签生成链接卡片(embed / unfurl),不读 tw
 
 上线前必做:用工具预览 → 检查调试面板无红/橙警告 → 实际分享一次到 Slack / Discord / LinkedIn 看效果(FB 需手动清缓存)。
 
+#### 为什么"抓取 URL" Tab 是灰色的?
+
+"抓取 URL"功能依赖**浏览器端 CORS 代理**绕过跨域限制 —— 浏览器禁止 JS 直接 `fetch` 任意域名。本工具原本接了两个免费公共代理(`api.allorigins.win` / `corsproxy.io`),但近期两者都不稳定 / 已弃用,直接抓取经常失败或超时。
+
+**当前推荐替代方案(同样 100% 纯前端,数据不上传):**
+
+1. **粘贴 HTML 模式** — 在浏览器打开目标页面,`Ctrl+U`(或右键 → 查看源代码)打开源码,搜索 `og:` 把整段 `<meta property="og:*">` 复制粘贴进来,工具自动解析回填到表单。
+2. **手动输入模式** — 把 `og:title` / `og:description` / `og:image` / `og:url` 四个字段逐个填入,适合只有 1-2 个标签需要测的场景。
+
+**为什么不做"服务器端抓取"?** 自建代理意味着代理服务器能看到用户提交的 URL,涉及隐私(尤其是未发布页面 / 竞品链接 / 敏感 SEO 词分析)。本工具坚持**纯前端 + 服务器零接收**的承诺,恢复抓取 Tab 时也会选择可靠的第三方代理(不存任何用户数据),或暂时保持禁用。
+
 ### 相关工具推荐
 
 - **[SERP Preview 模拟器](/tools/serp-preview/)** — 预览你的页面在 Google 搜索结果的显示效果,带字符数警告和移动端截断检测。SEO 标题 + OG 标题**配套使用**,搜索结果 + 社交分享都不掉链。
@@ -208,7 +219,8 @@ Discord 和 Slack 都读 og:* 标签生成链接卡片(embed / unfurl),不读 tw
     {"@type": "Question", "name": "Facebook 链接预览为什么不显示图片?", "acceptedAnswer": {"@type": "Answer", "text": "四个常见原因:① 缺 og:image;② 图片太小(< 600×315);③ 图片太大或格式错(> 8MB 或 SVG/GIF);④ FB 缓存(改完用 Sharing Debugger 强制刷新)。"}},
     {"@type": "Question", "name": "Discord / Slack 链接预览怎么工作?", "acceptedAnswer": {"@type": "Answer", "text": "都读 og:* 标签生成链接卡片(embed / unfurl),不读 twitter:*。必填项只要 og:title,其他可选但建议都填。"}},
     {"@type": "Question", "name": "og:type 选什么?", "acceptedAnswer": {"@type": "Answer", "text": "website 是默认,首页/普通页面都用。article 是博客文章(需 article:published_time 等扩展字段),product 是电商产品(需 product:price:amount 等),video.* / music.* 是视频/音乐。不确定就用 website。"}},
-    {"@type": "Question", "name": "调试 OG 标签的最佳实践?", "acceptedAnswer": {"@type": "Answer", "text": "三层排查:① 先看 og:image(90% 不显示预览问题在这);② 再调 og:title/description(60-90 字符标题、150-160 字符描述);③ 最后看 og:url/type/site_name。"}}
+    {"@type": "Question", "name": "调试 OG 标签的最佳实践?", "acceptedAnswer": {"@type": "Answer", "text": "三层排查:① 先看 og:image(90% 不显示预览问题在这);② 再调 og:title/description(60-90 字符标题、150-160 字符描述);③ 最后看 og:url/type/site_name。"}},
+    {"@type": "Question", "name": "为什么抓取 URL Tab 是灰色的?", "acceptedAnswer": {"@type": "Answer", "text": "抓取 URL 功能依赖浏览器端 CORS 代理绕过跨域限制。本工具原本用 api.allorigins.win / corsproxy.io 两个免费公共代理,但近期两者都不稳定 / 已弃用。当前推荐替代方案:① 粘贴 HTML 模式(浏览器打开目标页面 Ctrl+U 查看源码,搜索 og: 把整段 meta 复制粘贴进来);② 手动输入模式(逐个填入 og 标签)。为什么不做服务器端抓取?自建代理意味着代理服务器能看到用户提交的 URL,涉及隐私。本工具坚持纯前端 + 服务器零接收承诺,恢复抓取 Tab 时会选择不存任何用户数据的可靠第三方代理。"}}
   ]
 }
 </script>
