@@ -80,7 +80,7 @@ Open Graph Preview & Debugger — Free OG Tag Tester
 Free online Open Graph preview & debugger. Test OG meta tags live across Facebook, Twitter, LinkedIn, Discord & Slack. See how your links look before sharing.
 ```
 
-**字符数:** 152 字符
+**字符数:** 158 字符
 **关键词覆盖:** `Open Graph preview & debugger` + `OG meta tags` + 5 个平台名(覆盖相关搜索)
 **CTA:** `before sharing`(行动引导)
 
