@@ -52,6 +52,10 @@ Google 桌面端描述截断阈值约 **920 像素**(约 160 个英文字符 / 8
 
 **重要,但不像以前那么直接**。Google 经常从页面内容自动生成描述(约 60% 情况)。但写好 meta description 仍然是最佳实践:1) 给你控制权;2) CTR 高时 Google 会优先采用;3) 社交分享时显示的就是 meta description。
 
+---
+
+**姊妹工具:** 想看社交分享效果?试试 [Open Graph Preview & Debugger](/tools/og-preview-debugger/) — Facebook、Twitter、LinkedIn、Discord、Slack 5 平台同步预览 + og 标签智能诊断,发布前先看清分享卡片长什么样。
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

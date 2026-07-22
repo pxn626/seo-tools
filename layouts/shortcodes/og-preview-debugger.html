@@ -1,0 +1,828 @@
+<div class="tool-container" id="ogp-tool">
+  <style>
+    #ogp-tool { max-width: 1080px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; color: #1f2937; }
+    /* ============ Input card ============ */
+    #ogp-tool .ogp-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 20px; }
+    #ogp-tool label { display: block; font-weight: 600; margin-bottom: 6px; color: #1f2937; font-size: 14px; }
+    #ogp-tool label small { font-weight: 400; color: #6b7280; margin-left: 6px; }
+    #ogp-tool input[type=text], #ogp-tool textarea, #ogp-tool select { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; font-family: inherit; background: #fff; color: #1f2937; }
+    #ogp-tool input[type=text]:focus, #ogp-tool textarea:focus, #ogp-tool select:focus { outline: none; border-color: #1877F2; box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
+    #ogp-tool textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+    #ogp-tool .ogp-field { margin-bottom: 14px; }
+    /* ============ Tabs ============ */
+    #ogp-tool .ogp-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e5e7eb; margin-bottom: 18px; overflow-x: auto; flex-wrap: nowrap; }
+    #ogp-tool .ogp-tab { padding: 10px 16px; background: transparent; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; font-size: 14px; font-weight: 500; color: #6b7280; cursor: pointer; white-space: nowrap; font-family: inherit; }
+    #ogp-tool .ogp-tab:hover { color: #1f2937; }
+    #ogp-tool .ogp-tab.active { color: #1877F2; border-bottom-color: #1877F2; font-weight: 600; }
+    #ogp-tool .ogp-tab[disabled] { color: #9ca3af; cursor: not-allowed; opacity: 0.6; }
+    #ogp-tool .ogp-pane { display: none; }
+    #ogp-tool .ogp-pane.active { display: block; }
+    #ogp-tool .ogp-notice { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #78350f; margin-bottom: 14px; }
+    /* ============ Advanced settings ============ */
+    #ogp-tool .ogp-advanced { margin-top: 8px; }
+    #ogp-tool .ogp-advanced summary { cursor: pointer; font-size: 14px; font-weight: 600; color: #4b5563; padding: 8px 0; user-select: none; }
+    #ogp-tool .ogp-advanced[open] summary { color: #1877F2; }
+    #ogp-tool .ogp-advanced-body { padding-top: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    /* ============ Section title ============ */
+    #ogp-tool .ogp-section-title { font-size: 18px; font-weight: 600; color: #1f2937; margin: 28px 0 12px 0; display: flex; align-items: center; gap: 8px; }
+    #ogp-tool .ogp-section-title .ogp-hint { font-size: 12px; font-weight: 400; color: #6b7280; }
+    /* ============ Platform tab bar ============ */
+    #ogp-tool .ogp-platform-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+    #ogp-tool .ogp-ptab { padding: 8px 14px; background: #f3f4f6; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 500; color: #4b5563; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+    #ogp-tool .ogp-ptab:hover { background: #e5e7eb; }
+    #ogp-tool .ogp-ptab.active { background: #fff; border-color: #d1d5db; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    #ogp-tool .ogp-ptab .ogp-dot { width: 8px; height: 8px; border-radius: 50%; }
+    #ogp-tool .ogp-ptab[data-platform=fb] .ogp-dot { background: #1877F2; }
+    #ogp-tool .ogp-ptab[data-platform=tw] .ogp-dot { background: #1DA1F2; }
+    #ogp-tool .ogp-ptab[data-platform=li] .ogp-dot { background: #0A66C2; }
+    #ogp-tool .ogp-ptab[data-platform=dc] .ogp-dot { background: #5865F2; }
+    #ogp-tool .ogp-ptab[data-platform=sl] .ogp-dot { background: #4A154B; }
+    #ogp-tool .ogp-pcard { display: none; }
+    #ogp-tool .ogp-pcard.active { display: block; }
+    /* ============ Card primitives ============ */
+    #ogp-tool .ogp-card-wrap { padding: 20px; background: #f9fafb; border-radius: 12px; border: 1px dashed #e5e7eb; }
+    #ogp-tool .ogp-placeholder { background: linear-gradient(135deg,#e5e7eb 0%,#d1d5db 100%); color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    /* ============ Facebook ============ */
+    #ogp-tool .ogp-fb { max-width: 500px; background: #f0f2f5; border: 1px solid #dadde1; border-radius: 3px; overflow: hidden; font-family: Helvetica, Arial, sans-serif; color: #1c1e21; }
+    #ogp-tool .ogp-fb .ogp-fb-img { width: 100%; aspect-ratio: 1.91/1; background: #ced0d4 center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #65676b; font-size: 13px; }
+    #ogp-tool .ogp-fb .ogp-fb-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #ogp-tool .ogp-fb .ogp-fb-body { background: #f0f2f5; padding: 10px 12px; border-top: 1px solid #dadde1; }
+    #ogp-tool .ogp-fb .ogp-fb-domain { font-size: 12px; color: #606770; text-transform: uppercase; margin-bottom: 3px; }
+    #ogp-tool .ogp-fb .ogp-fb-title { font-size: 16px; line-height: 1.3; color: #1c1e21; font-weight: 600; margin-bottom: 3px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-fb .ogp-fb-desc { font-size: 14px; line-height: 1.4; color: #606770; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    /* ============ Twitter / X ============ */
+    #ogp-tool .ogp-tw { max-width: 500px; background: #fff; border: 1px solid #cfd9de; border-radius: 16px; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #0f1419; }
+    #ogp-tool .ogp-tw .ogp-tw-badge { padding: 8px 12px; font-size: 12px; color: #536471; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #eff3f4; }
+    #ogp-tool .ogp-tw .ogp-tw-badge-x { width: 16px; height: 16px; background: #0f1419; color: #fff; border-radius: 4px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; }
+    #ogp-tool .ogp-tw .ogp-tw-img { width: 100%; aspect-ratio: 2/1; background: #eff3f4 center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #536471; font-size: 13px; }
+    #ogp-tool .ogp-tw .ogp-tw-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #ogp-tool .ogp-tw .ogp-tw-body { padding: 12px; }
+    #ogp-tool .ogp-tw .ogp-tw-domain { font-size: 13px; color: #536471; margin-bottom: 2px; }
+    #ogp-tool .ogp-tw .ogp-tw-title { font-size: 15px; line-height: 1.3; color: #0f1419; font-weight: 400; margin-bottom: 2px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-tw .ogp-tw-desc { font-size: 14px; line-height: 1.4; color: #536471; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-tw.ogp-tw-small .ogp-tw-body { display: flex; gap: 12px; }
+    #ogp-tool .ogp-tw.ogp-tw-small .ogp-tw-img { width: 130px; height: 130px; aspect-ratio: 1/1; flex-shrink: 0; border-radius: 12px; }
+    #ogp-tool .ogp-tw.ogp-tw-small .ogp-tw-body > div { flex: 1; min-width: 0; }
+    /* ============ LinkedIn ============ */
+    #ogp-tool .ogp-li { max-width: 500px; background: #fff; border: 1px solid #e0e0e0; border-radius: 2px; overflow: hidden; font-family: -apple-system, system-ui, "Segoe UI", sans-serif; color: #000; }
+    #ogp-tool .ogp-li .ogp-li-img { width: 100%; aspect-ratio: 1.91/1; background: #f3f2ef center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #666; font-size: 13px; }
+    #ogp-tool .ogp-li .ogp-li-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #ogp-tool .ogp-li .ogp-li-body { background: #f3f2ef; padding: 12px 16px; }
+    #ogp-tool .ogp-li .ogp-li-title { font-size: 14px; line-height: 1.3; color: #000; font-weight: 600; margin-bottom: 4px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-li .ogp-li-domain { font-size: 12px; color: #00000099; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+    #ogp-tool .ogp-li .ogp-li-dot { width: 12px; height: 12px; background: #0a66c2; display: inline-block; flex-shrink: 0; }
+    #ogp-tool .ogp-li .ogp-li-desc { font-size: 13px; line-height: 1.4; color: #00000099; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    /* ============ Discord ============ */
+    #ogp-tool .ogp-dc { max-width: 432px; background: #2b2d31; border-radius: 4px; overflow: hidden; font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f2f3f5; display: flex; }
+    #ogp-tool .ogp-dc .ogp-dc-bar { width: 4px; background: #5865F2; flex-shrink: 0; }
+    #ogp-tool .ogp-dc .ogp-dc-body { flex: 1; padding: 12px 12px 12px 12px; display: flex; gap: 12px; min-width: 0; }
+    #ogp-tool .ogp-dc .ogp-dc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    #ogp-tool .ogp-dc .ogp-dc-site { font-size: 12px; color: #b5bac1; font-weight: 600; }
+    #ogp-tool .ogp-dc .ogp-dc-title { font-size: 14px; line-height: 1.35; color: #f2f3f5; font-weight: 600; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-dc .ogp-dc-desc { font-size: 13px; line-height: 1.375; color: #dbdee1; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+    #ogp-tool .ogp-dc .ogp-dc-thumb { width: 64px; height: 64px; flex-shrink: 0; border-radius: 4px; background: #1e1f22 center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #6d6f78; font-size: 11px; overflow: hidden; }
+    #ogp-tool .ogp-dc .ogp-dc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* ============ Slack ============ */
+    #ogp-tool .ogp-sl { max-width: 440px; background: #fff; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #1d1c1d; display: flex; }
+    #ogp-tool .ogp-sl .ogp-sl-bar { width: 4px; background: #4A154B; flex-shrink: 0; }
+    #ogp-tool .ogp-sl .ogp-sl-body { flex: 1; padding: 12px; display: flex; gap: 12px; min-width: 0; }
+    #ogp-tool .ogp-sl .ogp-sl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    #ogp-tool .ogp-sl .ogp-sl-title { font-size: 15px; line-height: 1.35; color: #1d1c1d; font-weight: 700; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-sl .ogp-sl-desc { font-size: 13px; line-height: 1.4; color: #616061; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    #ogp-tool .ogp-sl .ogp-sl-domain { font-size: 12px; color: #616061; }
+    #ogp-tool .ogp-sl .ogp-sl-img { width: 96px; height: 96px; flex-shrink: 0; border-radius: 4px; background: #f8f8f8 center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #b4b4b4; font-size: 11px; overflow: hidden; }
+    #ogp-tool .ogp-sl .ogp-sl-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* ============ Debug panel ============ */
+    #ogp-tool .ogp-debugger .ogp-debug-section { margin-bottom: 16px; }
+    #ogp-tool .ogp-debugger h4 { font-size: 14px; font-weight: 600; color: #1f2937; margin: 0 0 8px 0; }
+    #ogp-tool .ogp-debugger table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #ogp-tool .ogp-debugger th, #ogp-tool .ogp-debugger td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    #ogp-tool .ogp-debugger th { background: #f9fafb; font-weight: 600; color: #374151; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    #ogp-tool .ogp-debugger td.ogp-tag-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #1f2937; white-space: nowrap; }
+    #ogp-tool .ogp-debugger td.ogp-tag-val { color: #4b5563; word-break: break-word; max-width: 0; }
+    #ogp-tool .ogp-debugger td.ogp-tag-meta { color: #6b7280; font-size: 12px; white-space: nowrap; text-align: right; }
+    #ogp-tool .ogp-debugger .ogp-status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    #ogp-tool .ogp-debugger .ogp-status.ok { background: #dcfce7; color: #15803d; }
+    #ogp-tool .ogp-debugger .ogp-status.warn { background: #fed7aa; color: #9a3412; }
+    #ogp-tool .ogp-debugger .ogp-status.bad { background: #fecaca; color: #991b1b; }
+    #ogp-tool .ogp-debugger .ogp-debug-list { margin: 0; padding: 0; list-style: none; }
+    #ogp-tool .ogp-debugger .ogp-debug-list li { padding: 6px 10px; border-radius: 6px; margin-bottom: 4px; font-size: 13px; line-height: 1.5; display: flex; gap: 8px; align-items: flex-start; }
+    #ogp-tool .ogp-debugger .ogp-debug-list li.bad { background: #fef2f2; color: #991b1b; }
+    #ogp-tool .ogp-debugger .ogp-debug-list li.warn { background: #fff7ed; color: #9a3412; }
+    #ogp-tool .ogp-debugger .ogp-debug-list li.ok { background: #f0fdf4; color: #15803d; }
+    #ogp-tool .ogp-debugger .ogp-debug-list li .ogp-ico { flex-shrink: 0; font-weight: 700; width: 14px; text-align: center; }
+    /* ============ Buttons ============ */
+    #ogp-tool .ogp-btn { background: #1877F2; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    #ogp-tool .ogp-btn:hover { background: #145fc0; }
+    #ogp-tool .ogp-btn[disabled] { background: #9ca3af; cursor: not-allowed; }
+    #ogp-tool .ogp-btn-row { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+    /* ============ Dark mode ============ */
+    @media (prefers-color-scheme: dark) {
+      #ogp-tool { color: #e2e8f0; }
+      #ogp-tool .ogp-card { background: #1e293b; border-color: #334155; }
+      #ogp-tool label { color: #cbd5e1; }
+      #ogp-tool label small { color: #94a3b8; }
+      #ogp-tool input[type=text], #ogp-tool textarea, #ogp-tool select { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+      #ogp-tool .ogp-tabs { border-bottom-color: #334155; }
+      #ogp-tool .ogp-tab { color: #94a3b8; }
+      #ogp-tool .ogp-tab:hover { color: #e2e8f0; }
+      #ogp-tool .ogp-tab.active { color: #60a5fa; border-bottom-color: #60a5fa; }
+      #ogp-tool .ogp-section-title { color: #e2e8f0; }
+      #ogp-tool .ogp-section-title .ogp-hint { color: #94a3b8; }
+      #ogp-tool .ogp-ptab { background: #334155; color: #cbd5e1; }
+      #ogp-tool .ogp-ptab:hover { background: #475569; }
+      #ogp-tool .ogp-ptab.active { background: #1e293b; border-color: #475569; }
+      #ogp-tool .ogp-advanced summary { color: #94a3b8; }
+      #ogp-tool .ogp-advanced[open] summary { color: #60a5fa; }
+      #ogp-tool .ogp-card-wrap { background: #0f172a; border-color: #334155; }
+      #ogp-tool .ogp-notice { background: #422006; border-color: #78350f; color: #fde68a; }
+      /* Cards in dark mode */
+      #ogp-tool .ogp-fb { background: #1d1f23; border-color: #393b40; color: #e4e6eb; }
+      #ogp-tool .ogp-fb .ogp-fb-body { background: #1d1f23; border-top-color: #393b40; }
+      #ogp-tool .ogp-fb .ogp-fb-domain, #ogp-tool .ogp-fb .ogp-fb-desc { color: #b0b3b8; }
+      #ogp-tool .ogp-fb .ogp-fb-title { color: #e4e6eb; }
+      #ogp-tool .ogp-tw { background: #15202b; border-color: #38444d; color: #f7f9f9; }
+      #ogp-tool .ogp-tw .ogp-tw-badge { color: #8899a6; border-bottom-color: #38444d; }
+      #ogp-tool .ogp-tw .ogp-tw-domain { color: #8899a6; }
+      #ogp-tool .ogp-tw .ogp-tw-title { color: #f7f9f9; }
+      #ogp-tool .ogp-tw .ogp-tw-desc { color: #8899a6; }
+      #ogp-tool .ogp-li { background: #1d2226; border-color: #3a3f44; color: #f5f5f5; }
+      #ogp-tool .ogp-li .ogp-li-body { background: #1d2226; }
+      #ogp-tool .ogp-li .ogp-li-title { color: #f5f5f5; }
+      #ogp-tool .ogp-li .ogp-li-domain, #ogp-tool .ogp-li .ogp-li-desc { color: rgba(255,255,255,0.6); }
+      #ogp-tool .ogp-dc { background: #232428; }
+      #ogp-tool .ogp-dc .ogp-dc-site { color: #949cf7; }
+      #ogp-tool .ogp-dc .ogp-dc-title { color: #f2f3f5; }
+      #ogp-tool .ogp-dc .ogp-dc-desc { color: #b5bac1; }
+      #ogp-tool .ogp-dc .ogp-dc-thumb { background: #1e1f22; }
+      #ogp-tool .ogp-sl { background: #1a1d21; border-color: #2c2d31; color: #d1d2d3; }
+      #ogp-tool .ogp-sl .ogp-sl-title { color: #f8f8f8; }
+      #ogp-tool .ogp-sl .ogp-sl-desc { color: #ababad; }
+      #ogp-tool .ogp-sl .ogp-sl-domain { color: #ababad; }
+      #ogp-tool .ogp-sl .ogp-sl-img { background: #2c2d31; }
+      /* Debugger */
+      #ogp-tool .ogp-debugger h4 { color: #e2e8f0; }
+      #ogp-tool .ogp-debugger th { background: #0f172a; color: #94a3b8; border-bottom-color: #334155; }
+      #ogp-tool .ogp-debugger td { border-bottom-color: #334155; }
+      #ogp-tool .ogp-debugger td.ogp-tag-key { color: #e2e8f0; }
+      #ogp-tool .ogp-debugger td.ogp-tag-val { color: #cbd5e1; }
+      #ogp-tool .ogp-debugger td.ogp-tag-meta { color: #94a3b8; }
+      #ogp-tool .ogp-debugger .ogp-debug-list li.bad { background: #450a0a; color: #fecaca; }
+      #ogp-tool .ogp-debugger .ogp-debug-list li.warn { background: #431407; color: #fed7aa; }
+      #ogp-tool .ogp-debugger .ogp-debug-list li.ok { background: #052e16; color: #bbf7d0; }
+    }
+    /* ============ Responsive ============ */
+    @media (max-width: 720px) {
+      #ogp-tool .ogp-advanced-body { grid-template-columns: 1fr; }
+      #ogp-tool .ogp-card { padding: 16px; }
+      #ogp-tool .ogp-dc, #ogp-tool .ogp-sl, #ogp-tool .ogp-fb, #ogp-tool .ogp-tw, #ogp-tool .ogp-li { max-width: 100%; }
+      #ogp-tool .ogp-debugger table { font-size: 12px; }
+      #ogp-tool .ogp-debugger th, #ogp-tool .ogp-debugger td { padding: 6px 6px; }
+    }
+  </style>
+
+  <!-- ============ Input area ============ -->
+  <div class="ogp-card">
+    <div class="ogp-tabs" role="tablist">
+      <button type="button" class="ogp-tab active" data-pane="ogp-pane-manual" role="tab">✍️ 手动输入</button>
+      <button type="button" class="ogp-tab" data-pane="ogp-pane-fetch" role="tab" disabled title="CORS 代理暂时不可用">🌐 抓取 URL</button>
+      <button type="button" class="ogp-tab" data-pane="ogp-pane-html" role="tab">📋 粘贴 HTML</button>
+    </div>
+
+    <!-- Manual pane -->
+    <div class="ogp-pane active" id="ogp-pane-manual">
+      <div class="ogp-field">
+        <label>og:title <small>(链接标题)</small></label>
+        <input type="text" id="ogp-title" value="Open Graph Preview & Debugger — Free OG Tag Tester" maxlength="300">
+      </div>
+      <div class="ogp-field">
+        <label>og:description <small>(链接描述)</small></label>
+        <textarea id="ogp-desc" maxlength="500">Free online Open Graph preview &amp; debugger. Test OG meta tags live across Facebook, Twitter, LinkedIn, Discord &amp; Slack before sharing.</textarea>
+      </div>
+      <div class="ogp-field">
+        <label>og:image <small>(链接预览图 URL — 推荐 1200×630)</small></label>
+        <input type="text" id="ogp-image" value="https://seo.webpenson.com/og-images/og-preview-debugger.png" placeholder="https://...">
+      </div>
+      <div class="ogp-field">
+        <label>og:url <small>(页面链接)</small></label>
+        <input type="text" id="ogp-url" value="https://seo.webpenson.com/tools/og-preview-debugger/">
+      </div>
+
+      <details class="ogp-advanced">
+        <summary>⚙️ 高级设置(Twitter Card / og:type 等)</summary>
+        <div class="ogp-advanced-body">
+          <div class="ogp-field">
+            <label>twitter:card</label>
+            <select id="ogp-tw-card">
+              <option value="summary_large_image" selected>summary_large_image</option>
+              <option value="summary">summary</option>
+              <option value="app">app</option>
+              <option value="player">player</option>
+            </select>
+          </div>
+          <div class="ogp-field">
+            <label>twitter:site <small>(可选,如 @username)</small></label>
+            <input type="text" id="ogp-tw-site" value="" placeholder="@youraccount">
+          </div>
+          <div class="ogp-field">
+            <label>og:type</label>
+            <select id="ogp-og-type">
+              <option value="website" selected>website</option>
+              <option value="article">article</option>
+              <option value="product">product</option>
+              <option value="video.other">video.other</option>
+            </select>
+          </div>
+          <div class="ogp-field">
+            <label>og:site_name</label>
+            <input type="text" id="ogp-site-name" value="SEO 工具箱">
+          </div>
+          <div class="ogp-field">
+            <label>og:image:alt <small>(可访问性)</small></label>
+            <input type="text" id="ogp-image-alt" value="">
+          </div>
+          <div class="ogp-field">
+            <label>twitter:title <small>(留空则 fallback 到 og:title)</small></label>
+            <input type="text" id="ogp-tw-title" value="">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Fetch URL pane (disabled notice) -->
+    <div class="ogp-pane" id="ogp-pane-fetch">
+      <div class="ogp-notice">⚠️ <strong>当前不可用:</strong> 公共 CORS 代理(api.allorigins.win / corsproxy.io)暂时无法访问。手动输入模式 100% 可用,推荐使用。</div>
+      <div class="ogp-field">
+        <label>目标页面 URL</label>
+        <input type="text" id="ogp-fetch-url" placeholder="https://example.com/article" disabled>
+      </div>
+      <div class="ogp-btn-row">
+        <button type="button" class="ogp-btn" disabled>抓取并解析</button>
+      </div>
+    </div>
+
+    <!-- Paste HTML pane -->
+    <div class="ogp-pane" id="ogp-pane-html">
+      <div class="ogp-field">
+        <label>粘贴 HTML 片段(可粘贴完整 <code>&lt;head&gt;</code> 或单独的 <code>&lt;meta&gt;</code> 标签)</label>
+        <textarea id="ogp-html" placeholder='<meta property="og:title" content="...">&#10;<meta property="og:description" content="...">&#10;<meta property="og:image" content="...">&#10;...'></textarea>
+      </div>
+      <div class="ogp-btn-row">
+        <button type="button" class="ogp-btn" id="ogp-parse-btn">解析并填充字段</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Previews ============ -->
+  <div class="ogp-section-title">
+    👁️ 5 平台实时预览 <span class="ogp-hint">(点击切换平台 / 输入时实时刷新)</span>
+  </div>
+  <div class="ogp-platform-tabs" role="tablist">
+    <button type="button" class="ogp-ptab active" data-platform="fb"><span class="ogp-dot"></span>Facebook</button>
+    <button type="button" class="ogp-ptab" data-platform="tw"><span class="ogp-dot"></span>Twitter / X</button>
+    <button type="button" class="ogp-ptab" data-platform="li"><span class="ogp-dot"></span>LinkedIn</button>
+    <button type="button" class="ogp-ptab" data-platform="dc"><span class="ogp-dot"></span>Discord</button>
+    <button type="button" class="ogp-ptab" data-platform="sl"><span class="ogp-dot"></span>Slack</button>
+  </div>
+
+  <div class="ogp-card-wrap">
+    <!-- Facebook -->
+    <div class="ogp-pcard active" id="ogp-pc-fb">
+      <div class="ogp-fb" id="ogp-fb-card">
+        <div class="ogp-fb-img" id="ogp-fb-img"></div>
+        <div class="ogp-fb-body">
+          <div class="ogp-fb-domain" id="ogp-fb-domain"></div>
+          <div class="ogp-fb-title" id="ogp-fb-title"></div>
+          <div class="ogp-fb-desc" id="ogp-fb-desc"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Twitter -->
+    <div class="ogp-pcard" id="ogp-pc-tw">
+      <div class="ogp-tw" id="ogp-tw-card-wrap">
+        <div class="ogp-tw-badge"><span class="ogp-tw-badge-x">X</span> X / Twitter</div>
+        <div class="ogp-tw-img" id="ogp-tw-img"></div>
+        <div class="ogp-tw-body">
+          <div>
+            <div class="ogp-tw-domain" id="ogp-tw-domain"></div>
+            <div class="ogp-tw-title" id="ogp-tw-title"></div>
+            <div class="ogp-tw-desc" id="ogp-tw-desc"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- LinkedIn -->
+    <div class="ogp-pcard" id="ogp-pc-li">
+      <div class="ogp-li">
+        <div class="ogp-li-img" id="ogp-li-img"></div>
+        <div class="ogp-li-body">
+          <div class="ogp-li-title" id="ogp-li-title"></div>
+          <div class="ogp-li-domain" id="ogp-li-domain"><span class="ogp-li-dot"></span><span id="ogp-li-domain-text"></span></div>
+          <div class="ogp-li-desc" id="ogp-li-desc"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Discord -->
+    <div class="ogp-pcard" id="ogp-pc-dc">
+      <div class="ogp-dc" id="ogp-dc-card">
+        <div class="ogp-dc-bar"></div>
+        <div class="ogp-dc-body">
+          <div class="ogp-dc-text">
+            <div class="ogp-dc-site" id="ogp-dc-site"></div>
+            <div class="ogp-dc-title" id="ogp-dc-title"></div>
+            <div class="ogp-dc-desc" id="ogp-dc-desc"></div>
+          </div>
+          <div class="ogp-dc-thumb" id="ogp-dc-thumb"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Slack -->
+    <div class="ogp-pcard" id="ogp-pc-sl">
+      <div class="ogp-sl" id="ogp-sl-card">
+        <div class="ogp-sl-bar"></div>
+        <div class="ogp-sl-body">
+          <div class="ogp-sl-text">
+            <div class="ogp-sl-title" id="ogp-sl-title"></div>
+            <div class="ogp-sl-desc" id="ogp-sl-desc"></div>
+            <div class="ogp-sl-domain" id="ogp-sl-domain"></div>
+          </div>
+          <div class="ogp-sl-img" id="ogp-sl-img"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Debug panel ============ -->
+  <div class="ogp-section-title">🐛 调试面板</div>
+  <div class="ogp-card">
+    <div class="ogp-debugger" id="ogp-debugger"></div>
+  </div>
+
+  <script>
+  (function(){
+    'use strict';
+    // ============ Helpers ============
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+    function decodeEntities(s) {
+      // Decode HTML entities for value storage (display still uses escapeHtml)
+      var ta = document.createElement('textarea');
+      ta.innerHTML = String(s == null ? '' : s);
+      return ta.value;
+    }
+    function getChars(s) { return Array.from(String(s||'')).length; }
+    function parseUrl(url) {
+      try {
+        var u = new URL(url);
+        var host = u.hostname.replace(/^www\./, '');
+        var path = u.pathname === '/' ? '' : u.pathname;
+        return { host: host, path: path };
+      } catch (e) {
+        return { host: String(url||''), path: '' };
+      }
+    }
+
+    // ============ State ============
+    var state = {
+      title: '',
+      description: '',
+      image: '',
+      url: '',
+      twitterCard: 'summary_large_image',
+      twitterSite: '',
+      twitterTitle: '',
+      ogType: 'website',
+      siteName: 'SEO 工具箱',
+      imageAlt: '',
+      imageStatus: 'unknown', // ok | fail | unknown
+      imageDims: { w: 0, h: 0 }
+    };
+
+    // ============ DOM refs ============
+    var $ = function(id){ return document.getElementById(id); };
+    var ids = ['ogp-title','ogp-desc','ogp-image','ogp-url','ogp-tw-card','ogp-tw-site','ogp-tw-title','ogp-og-type','ogp-site-name','ogp-image-alt'];
+    function readInputs() {
+      state.title = decodeEntities($('ogp-title').value || '');
+      state.description = decodeEntities($('ogp-desc').value || '');
+      state.image = ($('ogp-image').value || '').trim();
+      state.url = ($('ogp-url').value || '').trim();
+      state.twitterCard = $('ogp-tw-card').value;
+      state.twitterSite = ($('ogp-tw-site').value || '').trim();
+      state.twitterTitle = decodeEntities($('ogp-tw-title').value || '');
+      state.ogType = $('ogp-og-type').value;
+      state.siteName = decodeEntities($('ogp-site-name').value || '');
+      state.imageAlt = decodeEntities($('ogp-image-alt').value || '');
+    }
+
+    // ============ Image validation (debounced) ============
+    var imageTimer = null;
+    function validateImage(url) {
+      state.imageStatus = 'unknown';
+      state.imageDims = { w: 0, h: 0 };
+      if (!url) { render(); return; }
+      if (imageTimer) clearTimeout(imageTimer);
+      imageTimer = setTimeout(function(){
+        var img = new Image();
+        img.onload = function(){
+          state.imageStatus = 'ok';
+          state.imageDims = { w: img.naturalWidth, h: img.naturalHeight };
+          render();
+        };
+        img.onerror = function(){
+          state.imageStatus = 'fail';
+          state.imageDims = { w: 0, h: 0 };
+          render();
+        };
+        img.src = url;
+      }, 350);
+    }
+
+    // ============ Renderers ============
+    function renderImageBox(container, url, alt, dims, status) {
+      if (url && status === 'ok') {
+        container.innerHTML = '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt || '') + '">';
+        container.style.backgroundImage = '';
+      } else if (url && status === 'fail') {
+        container.innerHTML = '<span>图片加载失败</span>';
+        container.style.backgroundImage = '';
+      } else if (url && status === 'unknown') {
+        container.innerHTML = '<span>加载中...</span>';
+        container.style.backgroundImage = '';
+      } else {
+        container.innerHTML = '<span>无图片 (1200×630 推荐)</span>';
+        container.style.backgroundImage = '';
+      }
+    }
+    function renderImageBoxBg(container, url, alt, dims, status) {
+      if (url && status === 'ok') {
+        container.style.backgroundImage = 'url("' + escapeHtml(url) + '")';
+        container.innerHTML = '';
+      } else if (url && status === 'fail') {
+        container.style.backgroundImage = '';
+        container.innerHTML = '<span>图片加载失败</span>';
+      } else if (url && status === 'unknown') {
+        container.style.backgroundImage = '';
+        container.innerHTML = '<span>加载中...</span>';
+      } else {
+        container.style.backgroundImage = '';
+        container.innerHTML = '<span>无图片 (1200×630 推荐)</span>';
+      }
+    }
+
+    function renderFacebook() {
+      var url = state.url;
+      var parsed = parseUrl(url);
+      var displayUrl = parsed.host + (parsed.path || '');
+      $('ogp-fb-domain').textContent = state.siteName ? state.siteName : displayUrl;
+      $('ogp-fb-title').textContent = state.title || '(无 og:title)';
+      $('ogp-fb-desc').textContent = state.description || '(无 og:description)';
+      var imgEl = $('ogp-fb-img');
+      if (state.image && state.imageStatus === 'ok') {
+        imgEl.innerHTML = '<img src="' + escapeHtml(state.image) + '" alt="' + escapeHtml(state.imageAlt) + '">';
+      } else {
+        renderImageBoxBg(imgEl, state.image, state.imageAlt);
+      }
+    }
+
+    function renderTwitter() {
+      var card = state.twitterCard;
+      var wrap = $('ogp-tw-card-wrap');
+      // small vs large layout
+      if (card === 'summary') wrap.classList.add('ogp-tw-small'); else wrap.classList.remove('ogp-tw-small');
+      var title = state.twitterTitle || state.title;
+      var parsed = parseUrl(state.url);
+      $('ogp-tw-domain').textContent = state.siteName ? state.siteName : (parsed.host || '');
+      $('ogp-tw-title').textContent = title || '(无 twitter:title)';
+      $('ogp-tw-desc').textContent = state.description || '(无 twitter:description)';
+      var imgEl = $('ogp-tw-img');
+      if (state.image && state.imageStatus === 'ok') {
+        imgEl.innerHTML = '<img src="' + escapeHtml(state.image) + '" alt="' + escapeHtml(state.imageAlt) + '">';
+      } else {
+        renderImageBoxBg(imgEl, state.image, state.imageAlt);
+      }
+    }
+
+    function renderLinkedIn() {
+      $('ogp-li-title').textContent = state.title || '(无 og:title)';
+      var parsed = parseUrl(state.url);
+      var urlText = parsed.host + (parsed.path || '');
+      $('ogp-li-domain-text').textContent = state.siteName ? state.siteName : urlText;
+      $('ogp-li-desc').textContent = state.description || '(无 og:description)';
+      var imgEl = $('ogp-li-img');
+      if (state.image && state.imageStatus === 'ok') {
+        imgEl.innerHTML = '<img src="' + escapeHtml(state.image) + '" alt="' + escapeHtml(state.imageAlt) + '">';
+      } else {
+        renderImageBoxBg(imgEl, state.image, state.imageAlt);
+      }
+    }
+
+    function renderDiscord() {
+      $('ogp-dc-site').textContent = state.siteName || '';
+      $('ogp-dc-title').textContent = state.title || '(无 og:title)';
+      $('ogp-dc-desc').textContent = state.description || '(无 og:description)';
+      var thumb = $('ogp-dc-thumb');
+      if (state.image && state.imageStatus === 'ok') {
+        thumb.innerHTML = '<img src="' + escapeHtml(state.image) + '" alt="' + escapeHtml(state.imageAlt) + '">';
+      } else {
+        thumb.innerHTML = '<span></span>';
+      }
+    }
+
+    function renderSlack() {
+      $('ogp-sl-title').textContent = state.title || '(无 og:title)';
+      $('ogp-sl-desc').textContent = state.description || '(无 og:description)';
+      var parsed = parseUrl(state.url);
+      var urlText = parsed.host + (parsed.path || '');
+      $('ogp-sl-domain').textContent = urlText || '';
+      var imgEl = $('ogp-sl-img');
+      if (state.image && state.imageStatus === 'ok') {
+        imgEl.innerHTML = '<img src="' + escapeHtml(state.image) + '" alt="' + escapeHtml(state.imageAlt) + '">';
+      } else {
+        imgEl.innerHTML = '<span></span>';
+      }
+    }
+
+    // ============ Debug panel ============
+    function renderDebugger() {
+      var detected = [];
+      // Detected tags
+      if (state.title) detected.push({ key: 'og:title', val: state.title, len: getChars(state.title) });
+      if (state.description) detected.push({ key: 'og:description', val: state.description, len: getChars(state.description) });
+      if (state.image) detected.push({ key: 'og:image', val: state.image, len: '', status: state.imageStatus, dims: state.imageDims });
+      if (state.url) detected.push({ key: 'og:url', val: state.url, len: '' });
+      if (state.ogType) detected.push({ key: 'og:type', val: state.ogType, len: '' });
+      if (state.siteName) detected.push({ key: 'og:site_name', val: state.siteName, len: '' });
+      if (state.imageAlt) detected.push({ key: 'og:image:alt', val: state.imageAlt, len: getChars(state.imageAlt) });
+      if (state.twitterCard) detected.push({ key: 'twitter:card', val: state.twitterCard, len: '' });
+      if (state.twitterTitle || state.title) detected.push({ key: 'twitter:title', val: state.twitterTitle || state.title, len: getChars(state.twitterTitle || state.title) });
+      if (state.description) detected.push({ key: 'twitter:description', val: state.description, len: getChars(state.description), fallback: true });
+      if (state.twitterSite) detected.push({ key: 'twitter:site', val: state.twitterSite, len: '' });
+
+      // Missing tags per platform
+      var missing = [];
+      // FB
+      if (!state.title) missing.push({ l: 'bad', m: 'Missing <code>og:title</code> — Facebook 不会显示预览标题' });
+      if (!state.image) missing.push({ l: 'bad', m: 'Missing <code>og:image</code> — Facebook / LinkedIn 不会显示预览图' });
+      if (!state.url) missing.push({ l: 'warn', m: 'Missing <code>og:url</code> — FB 会用页面 URL 但点击统计不准' });
+      // Twitter
+      if (!state.title && !state.twitterTitle) missing.push({ l: 'bad', m: 'Missing <code>twitter:title</code> — Twitter / X 不会显示预览标题' });
+      // Discord / Slack
+      if (!state.title) missing.push({ l: 'warn', m: 'Missing <code>og:title</code> — Discord / Slack 需要至少一个标题' });
+      // Image alt
+      if (state.image && !state.imageAlt) missing.push({ l: 'warn', m: 'Missing <code>og:image:alt</code> — 影响可访问性,部分平台会显示空 alt' });
+
+      // Warnings (length)
+      var warns = [];
+      if (state.title) {
+        var tlen = getChars(state.title);
+        if (tlen > 95) warns.push({ l: 'warn', m: 'og:title ' + tlen + ' 字符 &gt; 95 — Facebook 移动端可能被截断' });
+        else if (tlen > 70) warns.push({ l: 'warn', m: 'og:title ' + tlen + ' 字符 &gt; 70 — Twitter / X 会截断' });
+        else if (tlen < 30) warns.push({ l: 'warn', m: 'og:title ' + tlen + ' 字符 &lt; 30 — 太短,缺乏吸引力' });
+      }
+      if (state.description) {
+        var dlen = getChars(state.description);
+        if (dlen > 200) warns.push({ l: 'warn', m: 'og:description ' + dlen + ' 字符 &gt; 200 — Facebook 会截断' });
+        else if (dlen < 50) warns.push({ l: 'warn', m: 'og:description ' + dlen + ' 字符 &lt; 50 — 太短,信息不足' });
+      }
+
+      // Image check
+      var imgCheck = [];
+      if (!state.image) {
+        imgCheck.push({ l: 'bad', m: 'og:image 缺失 — 所有平台都不会显示预览图' });
+      } else if (state.imageStatus === 'fail') {
+        imgCheck.push({ l: 'bad', m: 'og:image 加载失败 — 检查 URL / CORS / 防盗链' });
+      } else if (state.imageStatus === 'unknown') {
+        imgCheck.push({ l: 'warn', m: 'og:image 检测中...' });
+      } else {
+        var w = state.imageDims.w, h = state.imageDims.h;
+        if (w < 200 || h < 200) {
+          imgCheck.push({ l: 'bad', m: 'og:image ' + w + '×' + h + ' ❌ 太小 — Facebook / LinkedIn 不显示预览(需 ≥ 600×315)' });
+        } else {
+          var ratio = w / h;
+          if (Math.abs(ratio - 1.91) < 0.05) {
+            if (w >= 1200 - 5 && h >= 630 - 5 && w <= 1200 + 5 && h <= 630 + 5) {
+              imgCheck.push({ l: 'ok', m: 'og:image ' + w + '×' + h + ' ✓ 完美推荐尺寸(1.91:1)' });
+            } else if (w >= 600 && h >= 315) {
+              imgCheck.push({ l: 'warn', m: 'og:image ' + w + '×' + h + ' ⚠ 比例正确但尺寸偏小,推荐 1200×630' });
+            } else {
+              imgCheck.push({ l: 'bad', m: 'og:image ' + w + '×' + h + ' ❌ 太小' });
+            }
+          } else if (Math.abs(ratio - 1) < 0.05) {
+            imgCheck.push({ l: 'warn', m: 'og:image ' + w + '×' + h + ' ⚠ 正方形图会被裁剪,推荐 1.91:1 比例(1200×630)' });
+          } else {
+            imgCheck.push({ l: 'warn', m: 'og:image ' + w + '×' + h + ' ⚠ 比例 ' + ratio.toFixed(2) + ':1 不是 1.91:1,可能被裁剪' });
+          }
+        }
+      }
+
+      // Compose HTML
+      var html = '';
+
+      // Section 1: Detected
+      html += '<div class="ogp-debug-section"><h4>📋 检测到的 og: / twitter: 标签</h4>';
+      if (detected.length === 0) {
+        html += '<p style="color:#6b7280;font-size:13px;margin:6px 0;">(空 — 等待输入)</p>';
+      } else {
+        html += '<table><thead><tr><th>属性</th><th>值</th><th>状态</th></tr></thead><tbody>';
+        for (var i = 0; i < detected.length; i++) {
+          var d = detected[i];
+          var meta = '';
+          if (d.dims && d.status === 'ok') {
+            meta = d.dims.w + '×' + d.dims.h;
+          } else if (d.len !== '' && d.len !== undefined) {
+            meta = d.len + ' 字符';
+          }
+          var stat = '<span class="ogp-status ok">✓</span>';
+          if (d.status === 'fail') stat = '<span class="ogp-status bad">!</span>';
+          html += '<tr>' +
+            '<td class="ogp-tag-key">' + escapeHtml(d.key) + '</td>' +
+            '<td class="ogp-tag-val">' + escapeHtml(d.val.length > 80 ? d.val.substring(0, 80) + '...' : d.val) + '</td>' +
+            '<td class="ogp-tag-meta">' + meta + ' ' + stat + '</td>' +
+            '</tr>';
+        }
+        html += '</tbody></table>';
+      }
+      html += '</div>';
+
+      // Section 2: Missing
+      html += '<div class="ogp-debug-section"><h4>❌ 缺失标签</h4>';
+      if (missing.length === 0) {
+        html += '<ul class="ogp-debug-list"><li class="ok"><span class="ogp-ico">✓</span>所有平台必填项已满足</li></ul>';
+      } else {
+        html += '<ul class="ogp-debug-list">';
+        for (var j = 0; j < missing.length; j++) {
+          html += '<li class="' + missing[j].l + '"><span class="ogp-ico">' + (missing[j].l === 'bad' ? '!' : '⚠') + '</span><span>' + missing[j].m + '</span></li>';
+        }
+        html += '</ul>';
+      }
+      html += '</div>';
+
+      // Section 3: Warnings
+      html += '<div class="ogp-debug-section"><h4>⚠️ 长度警告</h4>';
+      if (warns.length === 0) {
+        html += '<ul class="ogp-debug-list"><li class="ok"><span class="ogp-ico">✓</span>标题与描述长度合适</li></ul>';
+      } else {
+        html += '<ul class="ogp-debug-list">';
+        for (var k = 0; k < warns.length; k++) {
+          html += '<li class="' + warns[k].l + '"><span class="ogp-ico">⚠</span><span>' + warns[k].m + '</span></li>';
+        }
+        html += '</ul>';
+      }
+      html += '</div>';
+
+      // Section 4: Image check
+      html += '<div class="ogp-debug-section"><h4>🖼️ 图片校验</h4><ul class="ogp-debug-list">';
+      for (var l = 0; l < imgCheck.length; l++) {
+        var icon = imgCheck[l].l === 'ok' ? '✓' : (imgCheck[l].l === 'bad' ? '✗' : '⚠');
+        html += '<li class="' + imgCheck[l].l + '"><span class="ogp-ico">' + icon + '</span><span>' + imgCheck[l].m + '</span></li>';
+      }
+      html += '</ul></div>';
+
+      $('ogp-debugger').innerHTML = html;
+    }
+
+    function render() {
+      renderFacebook();
+      renderTwitter();
+      renderLinkedIn();
+      renderDiscord();
+      renderSlack();
+      renderDebugger();
+    }
+
+    // ============ Tab switching ============
+    function bindInputTabs() {
+      var tabs = document.querySelectorAll('#ogp-tool .ogp-tab[data-pane]');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener('click', function(e){
+          var btn = e.currentTarget;
+          if (btn.disabled) return;
+          var paneId = btn.getAttribute('data-pane');
+          var allTabs = document.querySelectorAll('#ogp-tool .ogp-tab[data-pane]');
+          var allPanes = document.querySelectorAll('#ogp-tool .ogp-pane');
+          for (var t = 0; t < allTabs.length; t++) allTabs[t].classList.remove('active');
+          for (var p = 0; p < allPanes.length; p++) allPanes[p].classList.remove('active');
+          btn.classList.add('active');
+          var pane = document.getElementById(paneId);
+          if (pane) pane.classList.add('active');
+        });
+      }
+    }
+    function bindPlatformTabs() {
+      var tabs = document.querySelectorAll('#ogp-tool .ogp-ptab[data-platform]');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener('click', function(e){
+          var btn = e.currentTarget;
+          var pf = btn.getAttribute('data-platform');
+          var allTabs = document.querySelectorAll('#ogp-tool .ogp-ptab');
+          var allCards = document.querySelectorAll('#ogp-tool .ogp-pcard');
+          for (var t = 0; t < allTabs.length; t++) allTabs[t].classList.remove('active');
+          for (var c = 0; c < allCards.length; c++) allCards[c].classList.remove('active');
+          btn.classList.add('active');
+          var card = document.getElementById('ogp-pc-' + pf);
+          if (card) card.classList.add('active');
+        });
+      }
+    }
+
+    // ============ HTML parser ============
+    function parseHtmlMeta(html) {
+      try {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var result = {};
+        var nodes = doc.querySelectorAll('meta');
+        for (var i = 0; i < nodes.length; i++) {
+          var k = nodes[i].getAttribute('property') || nodes[i].getAttribute('name');
+          if (k) {
+            var v = nodes[i].getAttribute('content') || '';
+            result[k.toLowerCase()] = v;
+          }
+        }
+        // Also check title
+        var titleNode = doc.querySelector('title');
+        if (titleNode) result['html-title'] = titleNode.textContent;
+        return result;
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function bindParseHtml() {
+      var btn = $('ogp-parse-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function(){
+        var html = $('ogp-html').value;
+        if (!html.trim()) { return; }
+        var meta = parseHtmlMeta(html);
+        if (meta['og:title']) $('ogp-title').value = meta['og:title'];
+        if (meta['og:description']) $('ogp-desc').value = meta['og:description'];
+        if (meta['og:image']) $('ogp-image').value = meta['og:image'];
+        if (meta['og:url']) $('ogp-url').value = meta['og:url'];
+        if (meta['og:site_name']) $('ogp-site-name').value = meta['og:site_name'];
+        if (meta['og:type']) {
+          var sel = $('ogp-og-type');
+          for (var i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].value === meta['og:type']) { sel.value = meta['og:type']; break; }
+          }
+        }
+        if (meta['og:image:alt']) $('ogp-image-alt').value = meta['og:image:alt'];
+        if (meta['twitter:card']) {
+          var sel2 = $('ogp-tw-card');
+          for (var j = 0; j < sel2.options.length; j++) {
+            if (sel2.options[j].value === meta['twitter:card']) { sel2.value = meta['twitter:card']; break; }
+          }
+        }
+        if (meta['twitter:title']) $('ogp-tw-title').value = meta['twitter:title'];
+        if (meta['twitter:site']) $('ogp-tw-site').value = meta['twitter:site'];
+        // Switch to manual tab so user sees the filled fields
+        var manualTab = document.querySelector('#ogp-tool .ogp-tab[data-pane="ogp-pane-manual"]');
+        if (manualTab) manualTab.click();
+        readInputs();
+        validateImage(state.image);
+        render();
+      });
+    }
+
+    // ============ Init ============
+    function init() {
+      bindInputTabs();
+      bindPlatformTabs();
+      bindParseHtml();
+      ids.forEach(function(id){
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function(){
+          readInputs();
+          if (id === 'ogp-image') {
+            validateImage(state.image);
+          } else {
+            render();
+          }
+        });
+        el.addEventListener('change', function(){
+          readInputs();
+          if (id === 'ogp-image') {
+            validateImage(state.image);
+          } else {
+            render();
+          }
+        });
+      });
+      readInputs();
+      validateImage(state.image);
+      render();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</div>

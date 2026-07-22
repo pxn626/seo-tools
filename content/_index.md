@@ -12,6 +12,10 @@ description: "免费在线 SEO 工具集:SERP Preview 模拟器 + 标题长度�
 - [SERP Preview 模拟器](/tools/serp-preview/) — 输入 title + description + URL,实时预览 Google 桌面端/移动端搜索结果,带字符数警告 + 像素截断检测。
 - [标题长度检测器](/tools/title-length-checker/) — 实时显示字符数 + 像素宽度,按 580px 桌面端 / 920px 移动端阈值红橙绿三色警告。
 
+### 社交媒体优化
+
+- [Open Graph Preview & Debugger](/tools/og-preview-debugger/) — 实时预览链接在 Facebook、Twitter、LinkedIn、Discord、Slack 五大平台的显示效果,带 og:image 尺寸校验与标签缺失诊断,纯前端运行。
+
 ### 工具集持续更新中
 
 更多 SEO 工具(Meta Description 检测、关键词密度分析、内链检查)正在开发,敬请期待。

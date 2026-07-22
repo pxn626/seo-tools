@@ -57,6 +57,10 @@ Google 截断基于**像素宽度**,不是字符数。"i"和"W"宽度差异很�
 
 三种推荐:`|`(竖线最常用,如 HubSpot)、`-`(连字符简洁,如 Moz)、—`(破折号醒目,如 Backlinko)。**避免用** `:;,.~` 等容易与正文混淆的符号。
 
+---
+
+**下一步:** SEO 标题写好了?别忘了检查 [Open Graph 标签](/tools/og-preview-debugger/) — og:title 和 SEO title 不一定一样,5 平台预览 + 调试面板帮你发布前看清分享效果。
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
