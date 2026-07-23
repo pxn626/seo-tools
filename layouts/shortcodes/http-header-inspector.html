@@ -1,0 +1,643 @@
+<div class="tool-container" id="hhi-tool">
+  <style>
+  #hhi-tool {
+    --hhi-bg:        #ffffff;
+    --hhi-fg:        #0f172a;
+    --hhi-muted:     #64748b;
+    --hhi-border:    #e2e8f0;
+    --hhi-card-bg:   #ffffff;
+    --hhi-primary:   #2563eb;
+    --hhi-primary-fg:#ffffff;
+    --hhi-pass:      #15803d;
+    --hhi-pass-bg:   #dcfce7;
+    --hhi-warn:      #b45309;
+    --hhi-warn-bg:   #fef3c7;
+    --hhi-fail:      #b91c1c;
+    --hhi-fail-bg:   #fee2e2;
+    --hhi-banner-bg: #fef3c7;
+    --hhi-mono:      ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
+    max-width: 880px;
+    margin: 24px auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--hhi-fg);
+  }
+  @media (prefers-color-scheme: dark) {
+    #hhi-tool {
+      --hhi-bg:#0f172a; --hhi-fg:#e2e8f0; --hhi-muted:#94a3b8;
+      --hhi-border:#334155; --hhi-card-bg:#1e293b;
+      --hhi-pass-bg:#052e16; --hhi-warn-bg:#451a03; --hhi-fail-bg:#450a0a;
+      --hhi-banner-bg:#451a03;
+    }
+  }
+  #hhi-tool .hhi-card { background: var(--hhi-card-bg); border: 1px solid var(--hhi-border); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  #hhi-tool label     { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: var(--hhi-fg); }
+  #hhi-tool .hhi-input-row { display: flex; gap: 8px; }
+  #hhi-tool #hhi-url  { flex: 1; padding: 10px 12px; border: 1px solid var(--hhi-border); border-radius: 8px; font-size: 15px; font-family: var(--hhi-mono); background: var(--hhi-bg); color: var(--hhi-fg); }
+  #hhi-tool #hhi-url:focus { outline: none; border-color: var(--hhi-primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+  #hhi-tool .hhi-btn-primary { padding: 10px 18px; background: var(--hhi-primary); color: var(--hhi-primary-fg); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  #hhi-tool .hhi-btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+  #hhi-tool .hhi-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  #hhi-tool .hhi-btn-secondary { padding: 8px 14px; background: transparent; color: var(--hhi-fg); border: 1px solid var(--hhi-border); border-radius: 8px; cursor: pointer; font-size: 13px; }
+  #hhi-tool .hhi-btn-secondary:hover { background: var(--hhi-border); }
+  #hhi-tool .hhi-input-hint { font-size: 12px; color: var(--hhi-muted); margin-top: 8px; }
+  #hhi-tool .hhi-input-hint a { color: var(--hhi-primary); text-decoration: none; cursor: pointer; }
+  #hhi-tool .hhi-input-hint a:hover { text-decoration: underline; }
+  #hhi-tool .hhi-error { margin-top: 12px; padding: 10px 12px; background: var(--hhi-fail-bg); color: var(--hhi-fail); border-radius: 8px; font-size: 13px; }
+  #hhi-tool .hhi-banner { padding: 12px 16px; background: var(--hhi-banner-bg); border: 1px solid #fbbf24; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+  #hhi-tool .hhi-status-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+  #hhi-tool .hhi-status-code { background: var(--hhi-pass-bg); color: var(--hhi-pass); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-family: var(--hhi-mono); font-size: 13px; }
+  #hhi-tool .hhi-status-code.status-4xx { background: var(--hhi-warn-bg); color: var(--hhi-warn); }
+  #hhi-tool .hhi-status-code.status-5xx { background: var(--hhi-fail-bg); color: var(--hhi-fail); }
+  #hhi-tool .hhi-status-sep { color: var(--hhi-muted); }
+  #hhi-tool .hhi-status-url { font-family: var(--hhi-mono); font-size: 12px; color: var(--hhi-muted); word-break: break-all; }
+  #hhi-tool .hhi-score-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  #hhi-tool .hhi-score-title { font-size: 16px; font-weight: 700; }
+  #hhi-tool .hhi-score-subtitle { font-size: 12px; color: var(--hhi-muted); margin-top: 2px; }
+  #hhi-tool .hhi-score-display { text-align: right; }
+  #hhi-tool .hhi-score-num { font-size: 32px; font-weight: 700; color: var(--hhi-pass); font-family: var(--hhi-mono); }
+  #hhi-tool .hhi-score-num.grade-warn { color: var(--hhi-warn); }
+  #hhi-tool .hhi-score-num.grade-fail { color: var(--hhi-fail); }
+  #hhi-tool .hhi-score-max { font-size: 16px; color: var(--hhi-muted); }
+  #hhi-tool .hhi-score-grade { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--hhi-pass); }
+  #hhi-tool .hhi-score-grade.grade-warn { color: var(--hhi-warn); }
+  #hhi-tool .hhi-score-grade.grade-fail { color: var(--hhi-fail); }
+  #hhi-tool .hhi-score-bar { height: 8px; background: var(--hhi-border); border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
+  #hhi-tool .hhi-score-bar-fill { height: 100%; background: var(--hhi-pass); transition: width 0.4s ease; }
+  #hhi-tool .hhi-score-bar-fill.grade-warn { background: var(--hhi-warn); }
+  #hhi-tool .hhi-score-bar-fill.grade-fail { background: var(--hhi-fail); }
+  #hhi-tool .hhi-checks { display: flex; flex-direction: column; gap: 10px; }
+  #hhi-tool .hhi-check-cat { border: 1px solid var(--hhi-border); border-radius: 8px; padding: 12px; }
+  #hhi-tool .hhi-check-cat-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  #hhi-tool .hhi-check-cat-head .hhi-cat-score { color: var(--hhi-muted); font-family: var(--hhi-mono); }
+  #hhi-tool .hhi-check-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; padding: 4px 0; }
+  #hhi-tool .hhi-check-icon { font-size: 14px; line-height: 1.3; flex-shrink: 0; width: 16px; text-align: center; }
+  #hhi-tool .hhi-check-icon.pass { color: var(--hhi-pass); }
+  #hhi-tool .hhi-check-icon.warn { color: var(--hhi-warn); }
+  #hhi-tool .hhi-check-icon.fail { color: var(--hhi-fail); }
+  #hhi-tool .hhi-check-text { flex: 1; }
+  #hhi-tool .hhi-check-val { display: block; margin-top: 2px; font-family: var(--hhi-mono); font-size: 11px; color: var(--hhi-muted); word-break: break-all; }
+  #hhi-tool .hhi-check-fix { display: block; margin-top: 2px; font-size: 11px; color: var(--hhi-warn); }
+  #hhi-tool .hhi-headers-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #hhi-tool .hhi-section-title { font-size: 15px; font-weight: 700; }
+  #hhi-tool .hhi-headers-meta { font-size: 12px; color: var(--hhi-muted); margin-bottom: 10px; }
+  #hhi-tool .hhi-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #hhi-tool .hhi-table th { text-align: left; padding: 8px 10px; background: rgba(0,0,0,0.03); font-weight: 600; color: var(--hhi-muted); border-bottom: 1px solid var(--hhi-border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  #hhi-tool .hhi-table td { padding: 8px 10px; border-bottom: 1px solid var(--hhi-border); vertical-align: top; }
+  #hhi-tool .hhi-table td.hhi-name { font-family: var(--hhi-mono); font-weight: 600; white-space: nowrap; color: var(--hhi-fg); }
+  #hhi-tool .hhi-table td.hhi-value { font-family: var(--hhi-mono); word-break: break-all; color: var(--hhi-muted); cursor: pointer; }
+  #hhi-tool .hhi-table td.hhi-value:hover { background: rgba(37,99,235,0.06); }
+  #hhi-tool .hhi-table td.hhi-value.copied { background: var(--hhi-pass-bg); color: var(--hhi-pass); }
+  #hhi-tool .hhi-history-list { list-style: none; padding: 0; margin: 0; }
+  #hhi-tool .hhi-history-list li { padding: 6px 0; border-bottom: 1px dashed var(--hhi-border); font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; gap: 8px; }
+  #hhi-tool .hhi-history-list li:last-child { border-bottom: none; }
+  #hhi-tool .hhi-history-list li:hover { color: var(--hhi-primary); }
+  #hhi-tool .hhi-history-score { font-family: var(--hhi-mono); font-weight: 700; color: var(--hhi-muted); }
+  #hhi-tool .hhi-history-meta { color: var(--hhi-muted); font-size: 12px; }
+  @media (max-width: 640px) {
+    #hhi-tool .hhi-input-row { flex-direction: column; }
+    #hhi-tool .hhi-score-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    #hhi-tool .hhi-score-display { text-align: left; }
+    #hhi-tool .hhi-headers-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+  </style>
+
+  <div class="hhi-card hhi-input-card">
+    <label for="hhi-url">URL to inspect</label>
+    <div class="hhi-input-row">
+      <input id="hhi-url" type="url" placeholder="https://example.com"
+             autocomplete="off" spellcheck="false">
+      <button id="hhi-inspect" class="hhi-btn-primary">Inspect Headers</button>
+    </div>
+    <div class="hhi-input-hint">
+      Try:
+      <a href="#" data-hhi-sample="https://example.com">example.com</a> ·
+      <a href="#" data-hhi-sample="https://github.com">github.com</a> ·
+      <a href="#" data-hhi-sample="https://cloudflare.com">cloudflare.com</a>
+    </div>
+    <div id="hhi-error" class="hhi-error" hidden></div>
+  </div>
+
+  <div id="hhi-demo-banner" class="hhi-banner" hidden>
+    <strong>Demo data</strong> — Worker endpoint offline. Real headers will appear once <code>/api/headers</code> is deployed.
+  </div>
+
+  <div id="hhi-results" hidden>
+    <div class="hhi-card hhi-status-card">
+      <span class="hhi-status-code" id="hhi-status-code">200</span>
+      <span class="hhi-status-text" id="hhi-status-text">OK</span>
+      <span class="hhi-status-sep">·</span>
+      <span id="hhi-status-time">234 ms</span>
+      <span class="hhi-status-sep">·</span>
+      <span id="hhi-status-redirects">0 redirects</span>
+      <span class="hhi-status-sep">·</span>
+      <span id="hhi-status-final-url" class="hhi-status-url">https://www.example.com/</span>
+    </div>
+
+    <div class="hhi-card hhi-score-card">
+      <div class="hhi-score-head">
+        <div>
+          <div class="hhi-score-title">HTTP Security Headers Score</div>
+          <div class="hhi-score-subtitle">14 checks across 8 categories</div>
+        </div>
+        <div class="hhi-score-display" id="hhi-score-display">
+          <span class="hhi-score-num" id="hhi-score-num">78</span>
+          <span class="hhi-score-max">/100</span>
+          <div class="hhi-score-grade" id="hhi-score-grade">Good</div>
+        </div>
+      </div>
+      <div class="hhi-score-bar">
+        <div class="hhi-score-bar-fill" id="hhi-score-bar-fill" style="width:78%"></div>
+      </div>
+      <div class="hhi-checks" id="hhi-checks"></div>
+    </div>
+
+    <div class="hhi-card hhi-headers-card">
+      <div class="hhi-headers-head">
+        <div class="hhi-section-title">Raw Response Headers</div>
+        <button id="hhi-copy-md" class="hhi-btn-secondary">📋 Copy as Markdown</button>
+      </div>
+      <div class="hhi-headers-meta">
+        <span id="hhi-headers-count">12 headers</span>
+        <span class="hhi-status-sep">·</span>
+        <span>click any value to copy</span>
+      </div>
+      <table class="hhi-table">
+        <thead>
+          <tr><th>Name</th><th>Value</th></tr>
+        </thead>
+        <tbody id="hhi-headers-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="hhi-card hhi-history-card" id="hhi-history-card" hidden>
+      <div class="hhi-section-title">Recent (this device)</div>
+      <ul class="hhi-history-list" id="hhi-history-list"></ul>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    'use strict';
+    var root = document.getElementById('hhi-tool');
+    if (!root) return;
+
+    // ---------- Config ----------
+    var WORKER_URL = '/api/headers';
+    var WORKER_TIMEOUT_MS = 8000;
+    var HISTORY_KEY = 'hhi_history_v1';
+    var HISTORY_MAX = 5;
+
+    // ---------- Demo dataset (fallback when Worker unreachable) ----------
+    // Designed per spec: HSTS PASS, CSP has unsafe-inline (FAIL on check #5),
+    // XFO + nosniff + Referrer + Permissions-Policy PASS, X-Powered-By FAIL,
+    // Set-Cookie with all three flags PASS. Expected score ≈ 90/100 with P0-fixed algorithm.
+    var HHI_DEMO = {
+      request_url: 'https://example.com',
+      final_url:   'https://www.example.com/',
+      status_code: 200,
+      response_time_ms: 234,
+      ip_address: null,
+      redirect_count: 0,
+      headers: [
+        { name: 'Content-Type',                value: 'text/html; charset=UTF-8' },
+        { name: 'Strict-Transport-Security',   value: 'max-age=31536000; includeSubDomains; preload' },
+        { name: 'Content-Security-Policy',     value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'" },
+        { name: 'X-Frame-Options',             value: 'SAMEORIGIN' },
+        { name: 'X-Content-Type-Options',      value: 'nosniff' },
+        { name: 'Referrer-Policy',             value: 'strict-origin-when-cross-origin' },
+        { name: 'Permissions-Policy',          value: 'camera=(), microphone=(), geolocation=()' },
+        { name: 'Server',                      value: 'ECS (sec/9796)' },
+        { name: 'X-Powered-By',                value: 'Express' },
+        { name: 'Cache-Control',               value: 'max-age=604800' },
+        { name: 'Vary',                        value: 'Accept-Encoding' },
+        { name: 'Set-Cookie',                  value: 'session=abc123; Path=/; Secure; HttpOnly; SameSite=Lax' }
+      ]
+    };
+
+    // ---------- URL validation ----------
+    function normalizeUrl(input) {
+      var s = (input || '').trim();
+      if (!s) return null;
+      if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+      try {
+        var u = new URL(s);
+        if (!/^https?:$/.test(u.protocol)) return null;
+        if (!u.hostname || u.hostname.length < 3) return null;
+        return u.toString();
+      } catch (_) { return null; }
+    }
+    function isValidPublicUrl(s) {
+      try {
+        var u = new URL(s);
+        var host = u.hostname.toLowerCase();
+        if (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '0.0.0.0') return false;
+        if (/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.)/.test(host)) return false;
+        return true;
+      } catch (_) { return false; }
+    }
+
+    // ---------- Security score (P0 FIX: fail=0, warn=half) ----------
+    function scoreHeaders(headers) {
+      var h = {};
+      for (var i = 0; i < (headers || []).length; i++) {
+        h[headers[i].name.toLowerCase()] = headers[i].value;
+      }
+      var has = function(k) { return Object.prototype.hasOwnProperty.call(h, k); };
+      var cats = [];
+
+      function check(status, score, label, value, fix) {
+        return { status: status, score: score, label: label, value: value, fix: fix };
+      }
+      // P0 FIX: failed checks award 0 points; warned checks award half credit (rounded down).
+      function cat(name, max, checks) {
+        var score = 0;
+        for (var i = 0; i < checks.length; i++) {
+          var c = checks[i];
+          if (c.status === 'pass') score += c.score;
+          else if (c.status === 'warn') score += Math.floor(c.score / 2);
+          // fail → 0 points (was incorrectly adding full c.score before P0 fix)
+        }
+        return { name: name, score: score, max: max, checks: checks };
+      }
+
+      // ---- HSTS ----
+      var hstsVal = h['strict-transport-security'] || '';
+      var hstsChecks = [];
+      if (hstsVal) {
+        hstsChecks.push(check('pass', 10, 'Strict-Transport-Security present', hstsVal));
+        var ma = parseInt((hstsVal.match(/max-age\s*=\s*(\d+)/i) || [])[1] || '0', 10);
+        if (ma >= 31536000)      hstsChecks.push(check('pass', 5, 'max-age ≥ 1 year', 'max-age=' + ma));
+        else if (ma > 0)         hstsChecks.push(check('warn', 5, 'max-age < 1 year (recommend ≥ 31536000)', 'max-age=' + ma));
+        else                     hstsChecks.push(check('fail', 5, 'max-age missing or zero', hstsVal));
+        hstsChecks.push(check(/includeSubDomains/i.test(hstsVal) ? 'pass' : 'fail', 5, 'includeSubDomains set', /includeSubDomains/i.test(hstsVal) ? 'yes' : 'no'));
+      } else {
+        hstsChecks.push(check('fail', 10, 'Strict-Transport-Security present', null));
+        hstsChecks.push(check('fail', 5,  'max-age ≥ 1 year', null, 'Add Strict-Transport-Security: max-age=31536000; includeSubDomains'));
+        hstsChecks.push(check('fail', 5,  'includeSubDomains set', null));
+      }
+      cats.push(cat('HSTS', 20, hstsChecks));
+
+      // ---- CSP ----
+      var cspVal = h['content-security-policy'] || '';
+      var cspChecks = [];
+      if (cspVal) {
+        cspChecks.push(check('pass', 15, 'Content-Security-Policy present', cspVal.length > 80 ? cspVal.slice(0, 77) + '…' : cspVal));
+        var scriptDir = (cspVal.match(/script-src[^;]*/i) || [''])[0];
+        var defaultDir = (cspVal.match(/default-src[^;]*/i) || [''])[0];
+        var effectiveScript = scriptDir || defaultDir;
+        if (!/unsafe-inline/i.test(effectiveScript)) {
+          cspChecks.push(check('pass', 5, 'CSP has no unsafe-inline (script)', null));
+        } else if (/nonce-/i.test(effectiveScript) || /sha\d+-/i.test(effectiveScript)) {
+          cspChecks.push(check('warn', 5, 'CSP allows unsafe-inline (script) but has nonce/hash fallback', 'present with fallback'));
+        } else {
+          cspChecks.push(check('fail', 5, 'CSP allows unsafe-inline (script)', 'unsafe-inline in ' + (scriptDir ? 'script-src' : 'default-src')));
+        }
+        if (!/unsafe-eval/i.test(cspVal)) cspChecks.push(check('pass', 5, 'CSP has no unsafe-eval', null));
+        else cspChecks.push(check('fail', 5, 'CSP allows unsafe-eval', null));
+      } else {
+        cspChecks.push(check('fail', 15, 'Content-Security-Policy present', null, 'Add Content-Security-Policy: default-src \'self\''));
+        cspChecks.push(check('fail', 5,  'CSP has no unsafe-inline (script)', null));
+        cspChecks.push(check('fail', 5,  'CSP has no unsafe-eval', null));
+      }
+      cats.push(cat('CSP', 25, cspChecks));
+
+      // ---- Clickjacking ----
+      var xfo = h['x-frame-options'];
+      var cspHasFa = /frame-ancestors/i.test(cspVal);
+      cats.push(cat('Clickjacking', 10, [
+        check((xfo || cspHasFa) ? 'pass' : 'fail', 10, 'X-Frame-Options or CSP frame-ancestors present',
+          xfo ? xfo : (cspHasFa ? 'CSP frame-ancestors set' : null),
+          (!xfo && !cspHasFa) ? 'Add X-Frame-Options: SAMEORIGIN or CSP frame-ancestors \'self\'' : null)
+      ]));
+
+      // ---- MIME Sniffing ----
+      var xcto = (h['x-content-type-options'] || '').toLowerCase();
+      cats.push(cat('MIME Sniffing', 10, [
+        check(xcto === 'nosniff' ? 'pass' : 'fail', 10, 'X-Content-Type-Options: nosniff',
+          xcto || null, (!xcto) ? 'Add X-Content-Type-Options: nosniff' : null)
+      ]));
+
+      // ---- Referrer ----
+      var rp = (h['referrer-policy'] || '').toLowerCase();
+      var safeRp = ['no-referrer','same-origin','strict-origin','strict-origin-when-cross-origin','origin','origin-when-cross-origin','no-referrer-when-downgrade'];
+      var rpChecks = [];
+      rpChecks.push(check(rp ? 'pass' : 'fail', 10, 'Referrer-Policy present', rp || null, (!rp) ? 'Add Referrer-Policy: strict-origin-when-cross-origin' : null));
+      if (rp === 'unsafe-url') rpChecks.push(check('fail', 5, 'Referrer-Policy not unsafe-url', rp));
+      else if (rp && safeRp.indexOf(rp) >= 0) rpChecks.push(check('pass', 5, 'Referrer-Policy uses safe value', rp));
+      else if (rp) rpChecks.push(check('warn', 5, 'Referrer-Policy uses legacy or unknown value', rp));
+      else rpChecks.push(check('fail', 5, 'Referrer-Policy uses safe value', null));
+      cats.push(cat('Referrer', 15, rpChecks));
+
+      // ---- Server Info Leak ----
+      var serverVal = h['server'] || '';
+      var serverLeaks = /[\/]\d+\.\d+/i.test(serverVal);
+      cats.push(cat('Server Info Leak', 10, [
+        check((!serverVal || !serverLeaks) ? 'pass' : 'warn', 5, 'Server header has no version',
+          serverVal || 'absent',
+          serverLeaks ? 'Strip version from Server header' : null),
+        check(!has('x-powered-by') ? 'pass' : 'fail', 5, 'X-Powered-By absent',
+          h['x-powered-by'] || null,
+          has('x-powered-by') ? 'Remove X-Powered-By header' : null)
+      ]));
+
+      // ---- Cookie Security (n/a if no Set-Cookie) ----
+      var scVal = h['set-cookie'] || '';
+      if (scVal) {
+        var hasHttpOnly = /HttpOnly/i.test(scVal);
+        var hasSecure = /;\s*Secure(\b|;|$)/i.test(scVal) || /\bSecure(\b|;|$)/i.test(scVal);
+        var hasSameSite = /SameSite\s*=\s*(Strict|Lax|None)/i.test(scVal);
+        var count = (hasHttpOnly ? 1 : 0) + (hasSecure ? 1 : 0) + (hasSameSite ? 1 : 0);
+        var status = count === 3 ? 'pass' : (count >= 1 ? 'warn' : 'fail');
+        var labels = [hasHttpOnly && 'HttpOnly', hasSecure && 'Secure', hasSameSite && 'SameSite'].filter(Boolean).join(', ') || 'none';
+        cats.push(cat('Cookie Security', 5, [
+          check(status, 5, 'Set-Cookie has HttpOnly + Secure + SameSite',
+            labels, count < 3 ? 'Add missing flags (HttpOnly, Secure, SameSite=Lax)' : null)
+        ]));
+      } else {
+        cats.push(cat('Cookie Security', 5, [
+          check('pass', 5, 'No Set-Cookie (n/a)', 'no cookies set')
+        ]));
+      }
+
+      // ---- Permissions-Policy (bonus) ----
+      var pp = (h['permissions-policy'] || '').toLowerCase();
+      var ppRestricts = /camera\s*=\s*\(\)|microphone\s*=\s*\(\)/.test(pp);
+      cats.push(cat('Permissions-Policy (bonus)', 5, [
+        check((pp && ppRestricts) ? 'pass' : (pp ? 'warn' : 'fail'), 5, 'Permissions-Policy restricts camera/mic',
+          pp ? pp.slice(0, 60) + (pp.length > 60 ? '…' : '') : null,
+          (!pp) ? 'Add Permissions-Policy: camera=(), microphone=()' : null)
+      ]));
+
+      var total = 0;
+      for (var j = 0; j < cats.length; j++) total += cats[j].score;
+      if (total > 100) total = 100;
+      var grade = total >= 80 ? 'good' : (total >= 60 ? 'warn' : 'fail');
+      var gradeLabel = total >= 80 ? 'Good' : (total >= 60 ? 'Needs Work' : 'Critical');
+      return { total: total, grade: grade, gradeLabel: gradeLabel, categories: cats };
+    }
+
+    // ---------- Renderers ----------
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function fmtTime(ts) {
+      var d = new Date(ts);
+      var pad = function(n) { return n < 10 ? '0' + n : '' + n; };
+      return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function statusClass(code) {
+      if (code >= 500) return 'status-5xx';
+      if (code >= 400) return 'status-4xx';
+      return '';
+    }
+
+    function renderStatus(data) {
+      var code = data.status_code || 0;
+      var codeEl = root.querySelector('#hhi-status-code');
+      codeEl.textContent = code;
+      codeEl.className = 'hhi-status-code ' + statusClass(code);
+      root.querySelector('#hhi-status-text').textContent = (code >= 200 && code < 300) ? 'OK' : (code >= 400 ? 'Error' : '');
+      root.querySelector('#hhi-status-time').textContent = (data.response_time_ms != null ? data.response_time_ms + ' ms' : '');
+      root.querySelector('#hhi-status-redirects').textContent = (data.redirect_count != null ? data.redirect_count + ' redirects' : '');
+      root.querySelector('#hhi-status-final-url').textContent = data.final_url || data.request_url || '';
+    }
+
+    function renderScore(score) {
+      root.querySelector('#hhi-score-num').textContent = score.total;
+      var numEl = root.querySelector('#hhi-score-num');
+      numEl.className = 'hhi-score-num ' + (score.grade === 'good' ? '' : ('grade-' + score.grade));
+      var gradeEl = root.querySelector('#hhi-score-grade');
+      gradeEl.textContent = score.gradeLabel;
+      gradeEl.className = 'hhi-score-grade ' + (score.grade === 'good' ? '' : ('grade-' + score.grade));
+      var fill = root.querySelector('#hhi-score-bar-fill');
+      fill.style.width = score.total + '%';
+      fill.className = 'hhi-score-bar-fill ' + (score.grade === 'good' ? '' : ('grade-' + score.grade));
+      var checksEl = root.querySelector('#hhi-checks');
+      var html = '';
+      var icon = { pass: '✓', warn: '⚠', fail: '✗' };
+      for (var i = 0; i < score.categories.length; i++) {
+        var c = score.categories[i];
+        html += '<div class="hhi-check-cat"><div class="hhi-check-cat-head"><span>' + escapeHtml(c.name) + '</span><span class="hhi-cat-score">' + c.score + '/' + c.max + '</span></div>';
+        for (var k = 0; k < c.checks.length; k++) {
+          var ck = c.checks[k];
+          html += '<div class="hhi-check-row"><span class="hhi-check-icon ' + ck.status + '">' + icon[ck.status] + '</span><span class="hhi-check-text">' + escapeHtml(ck.label);
+          if (ck.value) html += '<span class="hhi-check-val">' + escapeHtml(ck.value) + '</span>';
+          if (ck.fix && ck.status !== 'pass') html += '<span class="hhi-check-fix">↳ fix: ' + escapeHtml(ck.fix) + '</span>';
+          html += '</span></div>';
+        }
+        html += '</div>';
+      }
+      checksEl.innerHTML = html;
+    }
+
+    function renderHeadersTable(headers) {
+      var tbody = root.querySelector('#hhi-headers-tbody');
+      tbody.innerHTML = '';
+      root.querySelector('#hhi-headers-count').textContent = (headers || []).length + ' headers';
+      for (var i = 0; i < (headers || []).length; i++) {
+        var h = headers[i];
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td class="hhi-name">' + escapeHtml(h.name) + '</td><td class="hhi-value" title="click to copy">' + escapeHtml(h.value) + '</td>';
+        (function(val, cell) {
+          cell.addEventListener('click', function() {
+            copyToClipboard(val).then(function(ok) {
+              if (ok) {
+                cell.classList.add('copied');
+                var orig = cell.textContent;
+                cell.textContent = '✓ copied';
+                setTimeout(function() { cell.classList.remove('copied'); cell.textContent = orig; }, 900);
+              }
+            });
+          });
+        })(h.value, tr.querySelector('.hhi-value'));
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderHistory() {
+      var arr = [];
+      try { arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (_) {}
+      var card = root.querySelector('#hhi-history-card');
+      var list = root.querySelector('#hhi-history-list');
+      if (!arr.length) { card.hidden = true; return; }
+      card.hidden = false;
+      list.innerHTML = '';
+      for (var i = 0; i < arr.length; i++) {
+        var e = arr[i];
+        var li = document.createElement('li');
+        li.innerHTML = '<span><span class="hhi-history-score">' + e.score + '/100</span> ' + escapeHtml(e.url) + '</span><span class="hhi-history-meta">' + escapeHtml(fmtTime(e.ts)) + '</span>';
+        (function(url) {
+          li.addEventListener('click', function() { root.querySelector('#hhi-url').value = url; inspect(url); });
+        })(e.url);
+        list.appendChild(li);
+      }
+    }
+
+    // ---------- Markdown report ----------
+    function buildMarkdownReport(data, score) {
+      var ts = new Date().toISOString();
+      var lines = [];
+      lines.push('# HTTP Header Report — ' + (data.final_url || data.request_url));
+      lines.push('');
+      lines.push('- **Inspected:** ' + ts);
+      lines.push('- **Status:** ' + data.status_code);
+      lines.push('- **Response time:** ' + data.response_time_ms + ' ms');
+      lines.push('- **Security score:** ' + score.total + '/100 (' + score.gradeLabel + ')');
+      lines.push('');
+      lines.push('## Security Checks');
+      lines.push('');
+      var icon = { pass: '✓', warn: '⚠', fail: '✗' };
+      for (var i = 0; i < score.categories.length; i++) {
+        var c = score.categories[i];
+        lines.push('### ' + c.name + ' — ' + c.score + '/' + c.max);
+        for (var k = 0; k < c.checks.length; k++) {
+          var ck = c.checks[k];
+          var line = '- ' + icon[ck.status] + ' ' + ck.label;
+          if (ck.value) line += ' — `' + ck.value.replace(/\|/g, '\\|') + '`';
+          if (ck.fix && ck.status !== 'pass') line += ' _(fix: ' + ck.fix + ')_';
+          lines.push(line);
+        }
+        lines.push('');
+      }
+      lines.push('## Raw Headers');
+      lines.push('');
+      lines.push('| Name | Value |');
+      lines.push('| --- | --- |');
+      for (var j = 0; j < (data.headers || []).length; j++) {
+        var h = data.headers[j];
+        lines.push('| `' + h.name + '` | `' + (h.value || '').replace(/\|/g, '\\|') + '` |');
+      }
+      lines.push('');
+      lines.push('---');
+      lines.push('Generated by [HTTP Header Inspector](https://seo.webpenson.com/tools/http-header-inspector/)');
+      return lines.join('\n');
+    }
+
+    function copyToClipboard(text) {
+      return new Promise(function(resolve) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function() { resolve(true); }, function() { resolve(fallbackCopy(text)); });
+            return;
+          }
+        } catch (_) {}
+        resolve(fallbackCopy(text));
+      });
+    }
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) { return false; }
+    }
+
+    // ---------- History ----------
+    function pushHistory(data, score) {
+      var arr = [];
+      try { arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (_) {}
+      var entry = { url: data.final_url || data.request_url, status: data.status_code, score: score.total, ts: Date.now() };
+      arr = arr.filter(function(e) { return e.url !== entry.url; });
+      arr.unshift(entry);
+      arr = arr.slice(0, HISTORY_MAX);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); } catch (_) {}
+      renderHistory();
+    }
+
+    // ---------- Main flow ----------
+    function inspect(rawUrl) {
+      var url = normalizeUrl(rawUrl);
+      var errEl = root.querySelector('#hhi-error');
+      errEl.hidden = true; errEl.textContent = '';
+      if (!url) { errEl.textContent = 'Please enter a valid URL (must start with http:// or https://).'; errEl.hidden = false; return; }
+      if (!isValidPublicUrl(url)) { errEl.textContent = 'Private / localhost URLs are not allowed (SSRF protection).'; errEl.hidden = false; return; }
+
+      var btn = root.querySelector('#hhi-inspect');
+      btn.disabled = true; btn.textContent = 'Inspecting…';
+      var banner = root.querySelector('#hhi-demo-banner');
+      banner.hidden = true;
+      var data, isDemo = false;
+
+      var done = function() {
+        btn.disabled = false; btn.textContent = 'Inspect Headers';
+        var score = scoreHeaders(data.headers || []);
+        window.__hhi_lastData = data;
+        window.__hhi_lastScore = score;
+        if (!isDemo) pushHistory(data, score);
+        root.querySelector('#hhi-results').hidden = false;
+        renderStatus(data);
+        renderScore(score);
+        renderHeadersTable(data.headers || []);
+      };
+
+      // Use AbortController for timeout (Safari <16.4 compatibility via explicit setTimeout).
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, WORKER_TIMEOUT_MS) : null;
+
+      var fetchOpts = { headers: { 'Accept': 'application/json' } };
+      if (ctrl) fetchOpts.signal = ctrl.signal;
+
+      fetch(WORKER_URL + '?url=' + encodeURIComponent(url) + '&t=' + Date.now(), fetchOpts)
+        .then(function(resp) {
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.json();
+        })
+        .then(function(json) {
+          if (json.error) throw new Error(json.message || json.error);
+          data = json;
+          isDemo = false;
+          done();
+        })
+        .catch(function() {
+          if (timer) clearTimeout(timer);
+          // Fallback to demo data
+          data = {};
+          for (var k in HHI_DEMO) if (Object.prototype.hasOwnProperty.call(HHI_DEMO, k)) data[k] = HHI_DEMO[k];
+          data.request_url = url;
+          data.final_url = url;
+          isDemo = true;
+          banner.hidden = false;
+          done();
+        });
+    }
+
+    // ---------- Wire up ----------
+    root.querySelector('#hhi-inspect').addEventListener('click', function() {
+      var v = root.querySelector('#hhi-url').value.trim();
+      if (v) inspect(v);
+    });
+    root.querySelector('#hhi-url').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); root.querySelector('#hhi-inspect').click(); }
+    });
+    var samples = root.querySelectorAll('[data-hhi-sample]');
+    for (var s = 0; s < samples.length; s++) {
+      (function(a) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          root.querySelector('#hhi-url').value = a.dataset.hhiSample;
+          inspect(a.dataset.hhiSample);
+        });
+      })(samples[s]);
+    }
+    root.querySelector('#hhi-copy-md').addEventListener('click', function() {
+      var btn = root.querySelector('#hhi-copy-md');
+      if (!window.__hhi_lastData || !window.__hhi_lastScore) return;
+      var md = buildMarkdownReport(window.__hhi_lastData, window.__hhi_lastScore);
+      copyToClipboard(md).then(function(ok) {
+        var orig = btn.textContent;
+        btn.textContent = ok ? '✓ Copied' : '✗ Copy failed';
+        setTimeout(function() { btn.textContent = orig; }, 1500);
+      });
+    });
+
+    renderHistory();
+  })();
+  </script>
+</div>
