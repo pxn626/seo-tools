@@ -33,14 +33,107 @@ translationKey: "sitemap_generator"
 
 {{< sitemap-generator >}}
 
-<!--
-  Body copy (H3 sections + FAQ answers) reserved for content-impl per
-  content-plan-sitemap-generator.md §2 + §4. eng-impl ships only:
-    - title + description frontmatter (content-plan §8.2)
-    - shortcode call above
-    - JSON-LD 4 blocks (content-plan §5.2 Blocks B, D, E, G)
-    - canonical / hreflang / OG / Twitter Card meta (content-plan §8.4 zh)
--->
+### 什么是 Sitemap 生成器与验证器?
+
+**Sitemap 生成器与验证器**是 webpenson 出品的双模式 SEO 工具 —— 左侧 **Generate** 一键生成标准 sitemap.xml,右侧 **Validate** 1 秒深度验证你的现有 sitemap 是否能被 Google 正常解析。无需爬虫、无需注册、无需上传 —— 所有处理在浏览器本地完成,XML 文件不离开你的设备。
+
+- **Generator 模式**(v1.0 仅支持 Standard):粘贴 URL 列表(每行一个,最多 5,000 条)→ 配置 changefreq / priority / lastmod → 一键下载标准 XML。
+- **Validator 模式**(全部 6 种类型:Standard / News / Image / Video / Mobile / Hreflang):粘贴 sitemap.xml 或拖入 .xml 文件 → 1 秒拿到 Pass/Fail 评分(0-100)+ 5 类分类检查 + 错误 / 警告清单(精确到行号)+ 修复建议 + 一键复制 Markdown 报告。
+
+### 核心功能
+
+- **双模式合一** —— 生成 + 验证同一个工具,无需切换站点
+- **6 种 sitemap 类型验证** —— Standard、News、Image、Video、Mobile、Hreflang 全支持
+- **0-100 Pass/Fail 评分** —— 5 类分类评分:XML 语法(35 分)、URL 合法性(25 分)、完整性(15 分)、最佳实践(15 分)、类型特定(10 分)
+- **精确错误定位** —— 错误和警告精确到具体 URL 和行号,直接给出修复建议
+- **拖放文件上传** —— 支持拖入 .xml 文件直接验证,最大 5 MB
+- **Markdown 报告导出** —— 一键复制结构化报告,方便贴到 issue 或工单系统
+- **隐私优先** —— 完全浏览器端,文件不出设备,首次加载后可离线使用
+- **永久免费** —— 无需注册、无爬虫、无水印、无登录
+
+### 使用方法
+
+#### 生成 sitemap(Generate 模式)
+
+1. **选择类型** —— 当前支持 **Standard**(News / Image / Video / Mobile / Hreflang 即将在 v1.1 上线,验证模式已支持全部 6 种)。
+2. **粘贴 URL 列表** —— 每行一个 URL,最多 5,000 条;支持从 Excel / 数据库 / 已有 sitemap 批量粘贴。
+3. **配置参数** —— changefreq(默认 weekly)、priority(默认 0.5)、lastmod(今日 / 自定义日期 / 留空)。
+4. **生成并下载** —— 点击「🛠 Generate Sitemap」按钮预览 XML,然后「⬇ Download sitemap.xml」或「📋 Copy XML」。
+
+#### 验证 sitemap(Validate 模式)
+
+1. **粘贴或拖入文件** —— 粘贴 sitemap.xml 文本内容,或将 `.xml` 文件拖到指定区域(支持点击选择文件)。
+2. **点击验证** —— 1 秒内看到评分、分类检查、错误警告。
+3. **查看详情** —— 展开每个分类查看 ✓/⚠/✗ 子项、具体数值、修复建议。
+4. **导出报告** —— 点击「📋 Copy as Markdown」复制结构化报告到剪贴板,贴到 Notion / GitHub Issue / 工单系统即可。
+
+### 输出说明
+
+**Generate 模式输出**:
+
+- XML 预览窗口 —— 等宽字体高亮显示,实时显示字节数 + URL 数 + 生成日期
+- 「⬇ Download sitemap.xml」 —— 标准 sitemap.xml 文件,可直接上传到站点根目录
+- 「📋 Copy XML」 —— 一键复制完整 XML 到剪贴板,粘贴到任意编辑器
+- 提示信息 —— 上传后的最佳实践:提交到 Google Search Console
+
+**Validate 模式输出**:
+
+- 总评分 0-100 + 等级标签(Good ≥ 80 / Needs work ≥ 60 / Critical < 60)+ 进度条
+- 5 类分类检查,每类单独显示得分与子项状态
+- 错误清单(红色块)—— 带行号 + URL + 修复建议
+- 警告清单(黄色块)—— 最多展示 20 条,超出时提示剩余数量
+- 「📋 Copy as Markdown」 —— 复制结构化报告(评分 + 分类 + 错误 + 警告)
+- 「🔄 Reset」 —— 清空输入重新验证
+- 本地历史记录 —— 最近 10 次验证记录,仅存储当前设备(基于 urlCount + size 哈希,不存原文,保护隐私)
+
+### 常见问题 (FAQ)
+
+#### Sitemap 是什么?为什么要做 sitemap?
+
+Sitemap(站点地图)是 XML 文件,列出你网站所有希望被搜索引擎收录的 URL,并附 lastmod / changefreq / priority 等元数据。Sitemap 不保证收录,但帮助 Google / Bing / 百度更快、更全地发现你的页面,尤其对孤立页面、内链稀少的页面、大站点层级深的页面效果显著。本工具帮你**生成**新 sitemap,或**验证**已有 sitemap 是否合法。
+
+#### 为什么 Google Search Console 提示「Sitemap could not be read」?
+
+三种根本原因之一:① sitemap URL 返回了 HTML 页面(典型是 404 页 + `Content-Type: text/html`)。② sitemap 包含非法 XML 语法(URL 中未转义的 `<` 或 `>`、标签不匹配、编码问题)。③ 文件解压后大于 50 MB(Google 硬上限)。用本工具验证 sitemap,可定位具体出错行。
+
+#### Sitemap 5xx 错误怎么排查?
+
+5xx 错误 = Google 抓取 sitemap 时服务器返回 500 系列状态码。常见原因:① CDN(Cloudflare、Fastly 等)动态内容缓存策略错误。② sitemap 生成脚本因数据库过大而超时。③ 主机宕机。第一步:**浏览器访问 sitemap URL** —— 能加载则是间歇性问题;持续失败则看服务器日志。本工具验证可排除「sitemap 内容本身有问题」这一可能,缩小排查范围。
+
+#### WordPress 站点怎么用本工具?
+
+两种路径:① 用本生成器 —— 粘贴你 WordPress URL(可从已有 sitemap 或数据库导出)→ 生成新 sitemap.xml。② 用 Yoast / Rank Math / Jetpack 插件自动更新。无论哪种方式,**都建议用本工具验证输出** —— WordPress 插件偶尔会生成非法 XML(尤其升级或主题切换后),导致 Google 无法收录页面。
+
+#### 本工具和 Screaming Frog、xml-sitemaps.com 有什么区别?
+
+- **Screaming Frog** —— 付费桌面爬虫,爬取站点并生成 sitemap,适合全站审计(5,000 URL 以下免费)。
+- **xml-sitemaps.com** —— 免费在线工具,提交 URL 后爬取最多 500 页,生成 sitemap。
+- **本工具** —— 三点不同:① **不爬虫** —— 直接粘贴 URL(适合鉴权后站点、staging 环境、爬取昂贵的站点);② **生成 + 验证合二为一**;③ **完全浏览器端运行**(隐私更好,首次加载后可离线)。
+
+#### sitemap 多久需要重新向 Google 提交?
+
+不需要重复提交。一旦 Google 接受了你的 sitemap,会基于 `lastmod` 值和刷新计划自动重新检查。仅在以下情况重新提交:① sitemap URL 变更;② 站点结构大幅调整;③ 修复了 sitemap 错误并希望 Google 立即重新验证。日常内容更新只需保持 `lastmod` 准确,Google 自动处理。
+
+#### sitemap 最多能添加多少 URL?
+
+生成器最多 **5,000 URL / sitemap**(Google 推荐的单文件大小;技术上允许最高 50,000,但建议拆分)。验证器最大支持 **5 MB 文件**。若你的站点超过 5,000 URL,可生成多个 sitemap(按类别拆分,如 `/sitemap-products.xml` + `/sitemap-blog.xml`),并通过 `sitemap-index.xml` 父文件链接。Sitemap Index 生成将在 v1.1(2026 Q4)上线;目前可逐个验证多个文件。
+
+#### 如何把 sitemap 提交到 Google Search Console?
+
+上传 `sitemap.xml` 到站点根目录(通常 `https://example.com/sitemap.xml`)后:打开 [Google Search Console](https://search.google.com/search-console) → 选择你的 property → 左侧栏「Sitemaps」→ 在「Add a new sitemap」框中粘贴路径(如 `sitemap.xml`)→ 点击 Submit。Google 会在数分钟内抓取文件并在同一面板报告错误。提交后建议用本工具验证一遍 sitemap,确保 Google 看到的内容和你预期一致。
+
+### 相关工具推荐
+
+如果你是站长 / SEO 优化师,这些工具搭配使用效果更佳:
+
+- **[SERP Preview 模拟器](/tools/serp-preview/)** —— 上线前预览页面在 Google 搜索结果的真实显示效果,避免移动端标题 / 描述被截断
+- **[标题长度检测器](/tools/title-length-checker/)** —— 实时字符数 + 像素宽度,按 580px / 920px 阈值三色警告,辅助 SEO 标题写作
+- [Google Search Console](https://search.google.com/search-console) —— 官方工具,提交 sitemap 后查看抓取状态、索引覆盖率、Core Web Vitals
+- [Google Sitemap 官方文档](https://developers.google.com/search/docs/sitemaps/overview) —— sitemap 协议权威参考,所有标签和命名空间规范
+
+---
+
+📌 **下一步建议**:生成 sitemap 后,用 [SERP Preview 模拟器](/tools/serp-preview/) 检查首页和核心页面的搜索结果呈现;上线前再用 [标题长度检测器](/tools/title-length-checker/) 验证每个页面的 title 是否在两端都不被截断。
 
 <script type="application/ld+json">
 {
