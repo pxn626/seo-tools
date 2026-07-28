@@ -71,3 +71,7 @@ Google 截断基于**像素宽度**,不是字符数。"i"和"W"宽度差异很�
   ]
 }
 </script>
+
+---
+
+**相关工具:** 标题搞定后,用 [元描述长度检测器](/tools/meta-description-checker/) 检查 meta description 是否符合 Google 920px / 680px 像素阈值。

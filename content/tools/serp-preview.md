@@ -66,3 +66,7 @@ Google 桌面端描述截断阈值约 **920 像素**(约 160 个英文字符 / 8
   ]
 }
 </script>
+
+---
+
+**相关工具:** SERP 预览搞定了 title + description 组合渲染,再用 [元描述长度检测器](/tools/meta-description-checker/) 单独验证 description 字符数 + 像素宽度是否超阈值。
