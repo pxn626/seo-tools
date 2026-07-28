@@ -1,0 +1,29 @@
+# Related SEO tools cluster — sibling navigation
+# Eng-plan §3.2.4 / §4 cluster; content-plan §6 reverse-link targets
+# Owns: webpenson-executor-engineering · 2026-07-28
+#
+# Schema (per entry):
+#   slug:        URL slug (must match content/tools/<slug>.md)
+#   title:       Display name
+#   url:         Canonical URL relative to site base
+#   description: One-line benefit (≤90 chars; Chinese for default lang)
+#   icon:        Emoji / visual marker (no external assets)
+#   cluster:     Functional category for grouping
+#
+# Used by:
+#   - PaperMod related tools widget (when wired)
+#   - Manual cross-link editing in siblings' "相关工具" sections
+
+meta-description-checker:
+  slug: meta-description-checker
+  title: 元描述长度检测器
+  url: /tools/meta-description-checker/
+  description: 实时显示元描述字符数 + 像素宽度,Google SERP 双视图预览。支持 CJK。
+  icon: 📝
+  cluster: on-page
+  siblings:
+    - title-length-checker
+    - http-header-inspector
+    - sitemap-generator
+    - robots-txt-tester
+    - og-preview-debugger

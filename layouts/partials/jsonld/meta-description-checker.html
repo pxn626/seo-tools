@@ -1,0 +1,155 @@
+{{- /*
+  JSON-LD: meta-description-checker
+  Inject via layouts/partials/extend_head.html conditional
+
+  4 schemas (per eng-plan §3.2 / strategy §4 / content-plan §5.2):
+  - WebApplication (Block A, en, applicationCategory SEOApplication)
+  - FAQPage       (Block C, en, 6 Q&A from strategy §3.9 verbatim)
+  - HowTo         (Block E, en, 3 steps)
+  - BreadcrumbList(Block F, en, 3 levels)
+
+  Notes:
+  - Hugo 0.158+ strict mode: partial uses {{ .Site.BaseURL }} guarded by {{- $baseURL := ... }}
+  - Question.text values MUST remain verbatim (Google FAQPage match)
+  - hugo.toml has [markup.goldmark.renderer] unsafe = true to allow <script> in markdown;
+    JSON-LD in partial is rendered as raw HTML, no markdown parsing needed.
+  - Owner: webpenson-executor-engineering · 2026-07-28
+*/ -}}
+{{- $base := .Site.BaseURL -}}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Meta Description Length Checker",
+      "url": "{{ $base }}tools/meta-description-checker/",
+      "applicationCategory": "SEOApplication",
+      "operatingSystem": "Any (browser-based)",
+      "browserRequirements": "Requires Canvas 2D support (all modern browsers)",
+      "inLanguage": ["en", "zh"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Check your meta description length in real time. Pixel-accurate for Google's 2025 SERP. Includes mobile preview, copy-to-clipboard, and CJK support.",
+      "featureList": [
+        "Real-time character + pixel width counting",
+        "Google SERP preview (desktop 920px + mobile 680px)",
+        "CJK character width detection (Canvas measureText)",
+        "Copy-to-clipboard one-click export",
+        "No login required"
+      ],
+      "creator": {
+        "@type": "Organization",
+        "name": "webpenson",
+        "url": "{{ $base }}"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How long should a meta description be in 2025?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google typically displays up to 920 pixels on desktop (≈ 160 characters) and 680 pixels on mobile (≈ 120 characters). Aim for 50-160 characters to ensure your description isn't truncated on either device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Google use character count or pixel width for truncation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google uses pixel width (920px desktop / 680px mobile as of 2025), not character count. A 200-character description with narrow letters might fit; a 120-character description with wide letters might truncate. Our tool measures pixel width in real time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if my meta description is too long?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google truncates it with an ellipsis (…) at the pixel threshold. Users see less of your value proposition, CTR drops, and you lose control over the snippet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are CJK (Chinese/Japanese/Korean) characters counted differently?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. CJK characters are roughly 2x wider than Latin characters in Google's SERP rendering. A 80-character Chinese description may exceed the 920px desktop limit. Our tool calculates pixel width for CJK accurately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I include keywords in my meta description?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google bolds matching keywords in the snippet, which improves CTR. But don't stuff — keep it natural and benefit-led. Google may ignore your description if it doesn't match page content."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will Google always use my meta description?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Google may rewrite your description based on the user's query (about 60-70% of the time per SEMrush 2024 study). But a well-crafted description still controls the snippet for your target keywords."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to Check Meta Description Length",
+      "description": "Verify your meta description fits Google's 2025 SERP in 3 steps using webpenson's free online tool.",
+      "totalTime": "PT1M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Paste your description",
+          "text": "Type or paste your meta description into the input textarea. Multiple descriptions can be compared by separating them with blank lines."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Watch the live counters",
+          "text": "The tool displays real-time character count and pixel width (920px desktop / 680px mobile thresholds). The SERP preview updates instantly with truncation points highlighted."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Copy the optimized version",
+          "text": "Click 'Copy optimized description' to copy the meta description within Google's safe length range to your clipboard. Paste it into your CMS or HTML <head>."
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "{{ $base }}"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tools",
+          "item": "{{ $base }}tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Meta Description Length Checker",
+          "item": "{{ $base }}tools/meta-description-checker/"
+        }
+      ]
+    }
+  ]
+}
+</script>

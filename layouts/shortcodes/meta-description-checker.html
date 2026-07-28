@@ -1,0 +1,369 @@
+<!--
+  Shortcode: meta-description-checker
+  Slug: meta-description-checker
+  Class prefix: md- (meta-description)
+  Wrapper ID: md-tool
+  Zero external CDN/JS (per strategy §8.1)
+  Font: 13px Arial, sans-serif (Google SERP 桌面字体)
+  CJK: Canvas measureText 自动双宽
+  Hugo 0.158+ strict mode: 无 chain-with / 无 nil deref / 用 if 守卫
+  Owner: webpenson-executor-engineering · 2026-07-28
+  Eng-plan: §2.1-2.7 · strategy §3.9 (FAQ verbatim) · content-plan §5.2 (schemas)
+-->
+<div id="md-tool">
+  <style>
+    /* === Tool container + design tokens === */
+    #md-tool {
+      --md-bg:#ffffff; --md-fg:#0f172a; --md-muted:#64748b; --md-border:#e2e8f0;
+      --md-card-bg:#ffffff; --md-primary:#2563eb; --md-primary-dk:#1d4ed8;
+      --md-ok:#15803d; --md-ok-bg:#dcfce7; --md-warn:#b45309; --md-warn-bg:#fef3c7;
+      --md-err:#b91c1c; --md-err-bg:#fee2e2;
+      --md-code-bg:#f1f5f9;
+      --md-serp-link:#1a0dab; --md-serp-url:#006621; --md-serp-desc:#545454;
+      --md-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+      max-width:920px; margin:24px auto; font-family:var(--md-sans); color:var(--md-fg);
+    }
+    @media (prefers-color-scheme: dark) {
+      #md-tool {
+        --md-bg:#0f172a; --md-fg:#e2e8f0; --md-muted:#94a3b8; --md-border:#334155;
+        --md-card-bg:#1e293b; --md-ok-bg:#052e16; --md-warn-bg:#451a03; --md-err-bg:#450a0a;
+        --md-code-bg:#1e293b; --md-serp-link:#8ab4f8; --md-serp-url:#a3d9a5; --md-serp-desc:#bdc1c6;
+      }
+    }
+    /* === Card / textarea === */
+    #md-tool .md-card { background:var(--md-card-bg); border:1px solid var(--md-border); border-radius:12px; padding:24px; }
+    #md-tool .md-label { display:block; font-weight:600; margin-bottom:8px; color:var(--md-fg); font-size:15px; }
+    #md-tool .md-textarea { width:100%; padding:12px; border:1px solid var(--md-border); border-radius:8px; font-size:15px; min-height:100px; resize:vertical; box-sizing:border-box; font-family:inherit; background:var(--md-bg); color:var(--md-fg); line-height:1.5; }
+    #md-tool .md-textarea:focus { outline:none; border-color:var(--md-primary); box-shadow:0 0 0 3px rgba(37,99,235,0.15); }
+    #md-tool .md-hint { font-size:12px; color:var(--md-muted); margin-top:6px; line-height:1.5; }
+
+    /* === Three-color counter === */
+    #md-tool .md-counter { margin-top:16px; padding:16px; border-radius:10px; transition:background 0.2s, border-color 0.2s; border:1px solid transparent; }
+    #md-tool .md-counter.md-status-ok   { background:var(--md-ok-bg);   border-color:#86efac; }
+    #md-tool .md-counter.md-status-warn { background:var(--md-warn-bg); border-color:#fdba74; }
+    #md-tool .md-counter.md-status-err  { background:var(--md-err-bg);  border-color:#fca5a5; }
+    #md-tool .md-stat-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed rgba(0,0,0,0.06); }
+    #md-tool .md-stat-row:last-child { border-bottom:none; }
+    #md-tool .md-stat-label { color:var(--md-muted); font-size:14px; }
+    #md-tool .md-stat-val { font-weight:700; font-size:15px; font-variant-numeric:tabular-nums; }
+    #md-tool .md-counter.md-status-ok   .md-stat-val { color:var(--md-ok); }
+    #md-tool .md-counter.md-status-warn .md-stat-val { color:var(--md-warn); }
+    #md-tool .md-counter.md-status-err  .md-stat-val { color:var(--md-err); }
+
+    /* === Progress bar === */
+    #md-tool .md-bar { margin-top:12px; }
+    #md-tool .md-bar-track { width:100%; height:8px; background:rgba(0,0,0,0.06); border-radius:4px; overflow:hidden; }
+    #md-tool .md-bar-fill { height:100%; border-radius:4px; transition:width 0.2s, background 0.2s; }
+    #md-tool .md-bar-fill.md-bar-fill-green { background:#22c55e; }
+    #md-tool .md-bar-fill.md-bar-fill-yellow { background:#f97316; }
+    #md-tool .md-bar-fill.md-bar-fill-red { background:#ef4444; }
+    #md-tool .md-bar-marks { display:flex; justify-content:space-between; font-size:12px; color:var(--md-muted); margin-top:4px; }
+
+    /* === Status message === */
+    #md-tool .md-msg { margin-top:12px; font-size:14px; font-weight:600; }
+    #md-tool .md-counter.md-status-ok   .md-msg { color:var(--md-ok); }
+    #md-tool .md-counter.md-status-warn .md-msg { color:var(--md-warn); }
+    #md-tool .md-counter.md-status-err  .md-msg { color:var(--md-err); }
+
+    /* === SERP preview (dual view) === */
+    #md-tool .md-preview-grid { display:grid; grid-template-columns:1fr; gap:16px; margin-top:24px; }
+    @media (min-width: 768px) { #md-tool .md-preview-grid { grid-template-columns:1fr 1fr; } }
+    #md-tool .md-preview-frame { border:1px solid var(--md-border); border-radius:8px; padding:16px; background:var(--md-bg); }
+    #md-tool .md-frame-header { font-size:11px; color:var(--md-muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px; font-weight:600; }
+    #md-tool .md-serp { font-family:-apple-system,Arial,Helvetica,sans-serif; word-wrap:break-word; overflow-wrap:break-word; }
+    #md-tool .md-serp-title { color:var(--md-serp-link); font-size:20px; line-height:1.3; font-weight:400; margin-bottom:4px; }
+    #md-tool .md-serp-url   { color:var(--md-serp-url);  font-size:14px; line-height:1.5; margin-bottom:4px; }
+    #md-tool .md-serp-desc  { color:var(--md-serp-desc); font-size:14px; line-height:1.58; }
+    #md-tool .md-frame-desktop .md-serp-desc { max-width:920px; }
+    #md-tool .md-frame-mobile  .md-serp-desc { max-width:680px; }
+    /* Mark truncation visually */
+    #md-tool .md-serp-desc.is-truncated { color:var(--md-err); }
+
+    /* === Action buttons === */
+    #md-tool .md-actions { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+    #md-tool .md-btn { padding:10px 16px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--md-border); font-family:inherit; transition:all 0.15s; }
+    #md-tool .md-btn-primary { background:var(--md-primary); color:#fff; border-color:var(--md-primary); }
+    #md-tool .md-btn-primary:hover { background:var(--md-primary-dk); border-color:var(--md-primary-dk); }
+    #md-tool .md-btn-ghost { background:transparent; color:var(--md-fg); }
+    #md-tool .md-btn-ghost:hover { border-color:var(--md-primary); color:var(--md-primary); }
+
+    /* === Toast === */
+    #md-tool .md-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--md-fg); color:var(--md-bg); padding:10px 20px; border-radius:8px; opacity:0; transition:opacity 0.2s, transform 0.2s; pointer-events:none; z-index:9999; font-size:14px; font-weight:600; }
+    #md-tool .md-toast.md-toast-show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* === Related footer === */
+    #md-tool .md-related { margin-top:20px; padding-top:16px; border-top:1px solid var(--md-border); font-size:13px; color:var(--md-muted); line-height:1.6; }
+    #md-tool .md-related a { color:var(--md-primary); text-decoration:none; margin:0 4px; }
+    #md-tool .md-related a:hover { text-decoration:underline; }
+
+    /* === Accuracy footer === */
+    #md-tool .md-accuracy { margin-top:12px; font-size:11px; color:var(--md-muted); line-height:1.5; }
+    #md-tool .md-privacy { margin-top:8px; font-size:12px; color:var(--md-muted); line-height:1.5; padding:8px 12px; background:var(--md-code-bg); border-radius:6px; }
+  </style>
+
+  <!-- DOM 骨架 -->
+  <div class="md-card">
+    <label class="md-label" for="md-input">元描述</label>
+    <textarea id="md-input" class="md-textarea" rows="4" placeholder="粘贴你的元描述…支持 CJK 双宽与多行输入。空行分隔多个 description 以便对比。" autocomplete="off" spellcheck="false"></textarea>
+    <p class="md-hint">提示:多 description 对比功能 v2 上线。v1 仅处理第一段。</p>
+
+    <!-- 实时计数区(2.3) -->
+    <div class="md-counter md-status-ok" id="md-meter">
+      <div class="md-stat-row">
+        <span class="md-stat-label">字符数</span>
+        <span class="md-stat-val" id="md-chars">0</span>
+      </div>
+      <div class="md-stat-row">
+        <span class="md-stat-label">像素宽度(13px Arial 模拟)</span>
+        <span class="md-stat-val" id="md-pixels">0 px</span>
+      </div>
+      <div class="md-bar">
+        <div class="md-bar-track">
+          <div class="md-bar-fill md-bar-fill-green" id="md-bar-fill" style="width:0%"></div>
+        </div>
+        <div class="md-bar-marks">
+          <span>0</span>
+          <span>920px (桌面截断)</span>
+          <span>1000px+</span>
+        </div>
+      </div>
+      <div class="md-msg" id="md-msg">Safe · 全设备完整显示</div>
+    </div>
+
+    <!-- 双视图 SERP 预览(2.5) -->
+    <div class="md-preview-grid">
+      <div class="md-preview-frame md-frame-desktop">
+        <div class="md-frame-header">桌面 · 920px 上限</div>
+        <div class="md-serp">
+          <div class="md-serp-title" id="md-desktop-title">页面标题 — 站点名</div>
+          <div class="md-serp-url">https://example.com › page</div>
+          <div class="md-serp-desc" id="md-desktop-desc">粘贴元描述,实时查看 Google SERP 预览。截断点会高亮红色显示。</div>
+        </div>
+      </div>
+      <div class="md-preview-frame md-frame-mobile">
+        <div class="md-frame-header">移动 · 680px 上限</div>
+        <div class="md-serp">
+          <div class="md-serp-title" id="md-mobile-title">页面标题 — 站点名</div>
+          <div class="md-serp-url">https://example.com › page</div>
+          <div class="md-serp-desc" id="md-mobile-desc">粘贴元描述,实时查看 Google SERP 预览。截断点会高亮红色显示。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 复制按钮 + Toast(2.6) -->
+    <div class="md-actions">
+      <button class="md-btn md-btn-primary" id="md-copy" type="button">复制优化后的描述</button>
+      <button class="md-btn md-btn-ghost" id="md-clear" type="button">清空</button>
+    </div>
+    <div class="md-toast" id="md-toast" aria-live="polite"></div>
+
+    <!-- 隐私小贴士(eng-plan §6.3 风险 4 + content-plan §11.4) -->
+    <p class="md-privacy">本工具完全运行在你的浏览器内。元描述文本从不离开你的设备 — 无上传、无服务器、无埋点。刷新即清空。</p>
+
+    <!-- 内嵌下行链接(eng-plan §4.2 闭环) -->
+    <div class="md-related">
+      试试其他 SEO 工具:
+      <a href="/tools/title-length-checker/">Title Length Checker</a> ·
+      <a href="/tools/http-header-inspector/">HTTP Header Inspector</a> ·
+      <a href="/tools/sitemap-generator/">Sitemap Generator</a>
+    </div>
+
+    <p class="md-accuracy">像素值为浏览器内近似值。如需精确 SERP 渲染,请使用 Google Chrome 桌面版。</p>
+  </div>
+
+  <script>
+(function () {
+  'use strict';
+
+  // ========== 2.3.1 Canvas 单例(避免重复创建) ==========
+  // Google SERP 桌面字体: Arial 13px + 中日韩 fallback
+  var SERP_FONT = '13px Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif';
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d');
+  ctx.font = SERP_FONT;
+
+  // ========== 2.3.2 像素宽度(Canvas measureText) ==========
+  function measurePixelWidth(text) {
+    if (!text) return 0;
+    return ctx.measureText(text).width;
+  }
+
+  // ========== 2.3.3 像素级截断(防溢出阈值) ==========
+  // for-of 按 Unicode code point 切分 → 自动 CJK-aware(emoji + 部分 CJK 区段安全)
+  function truncateToPixel(text, maxPx) {
+    if (!text) return '';
+    if (measurePixelWidth(text) <= maxPx) return text;
+    var result = '';
+    var iter;
+    try {
+      iter = text[Symbol.iterator]();
+      while (true) {
+        var step = iter.next();
+        if (step.done) break;
+        var ch = step.value;
+        var testStr = result + ch;
+        if (measurePixelWidth(testStr) > maxPx) {
+          return result + '…';
+        }
+        result = testStr;
+      }
+    } catch (e) {
+      // 后备:按 UTF-16 code unit 切(老 Safari fallback)
+      var len = text.length;
+      for (var i = 0; i < len; i++) {
+        var ch2 = text.charAt(i);
+        var testStr2 = result + ch2;
+        if (measurePixelWidth(testStr2) > maxPx) {
+          return result + '…';
+        }
+        result = testStr2;
+      }
+    }
+    return result;
+  }
+
+  // ========== 2.3.4 三色编码阈值 ==========
+  // 桌面: 绿 ≤920 / 黄 920-1000 / 红 >1000
+  // 移动: 绿 ≤680 / 黄 680-780 / 红 >780
+  // 字符数辅助: 绿 ≤155 / 黄 155-200 / 红 >200
+  // OR 逻辑:任一越界即升级
+  function classify(pixelWidth, charCount) {
+    if (pixelWidth > 1000 || charCount > 200) return 'red';
+    if (pixelWidth > 920 || charCount > 155) return 'yellow';
+    return 'green';
+  }
+
+  // ========== 2.3.5 状态文案 ==========
+  function statusMsg(cls) {
+    if (cls === 'red') return 'Truncate · Google 会强制截断,失去品牌控制';
+    if (cls === 'yellow') return 'Warning · 移动端可能截断,建议缩短至 155 字符内';
+    return 'Safe · 全设备完整显示';
+  }
+
+  // ========== 2.3.6 DOM 引用 ==========
+  var input       = document.getElementById('md-input');
+  var meter       = document.getElementById('md-meter');
+  var charsEl     = document.getElementById('md-chars');
+  var pixelsEl    = document.getElementById('md-pixels');
+  var barFill     = document.getElementById('md-bar-fill');
+  var msgEl       = document.getElementById('md-msg');
+  var desktopDesc = document.getElementById('md-desktop-desc');
+  var mobileDesc  = document.getElementById('md-mobile-desc');
+  var toast       = document.getElementById('md-toast');
+  var copyBtn     = document.getElementById('md-copy');
+  var clearBtn    = document.getElementById('md-clear');
+
+  // 防御性:任何 DOM 节点不存在则退出(短码被多次渲染 / Hugo 注入异常)
+  if (!input || !meter || !charsEl || !pixelsEl || !barFill || !msgEl || !desktopDesc || !mobileDesc || !toast || !copyBtn || !clearBtn) {
+    return;
+  }
+
+  // ========== 2.3.7 主渲染循环 ==========
+  function update() {
+    var text = input.value;
+    var charCount  = text.length;
+    var pixelWidth = measurePixelWidth(text);
+    var cls        = classify(pixelWidth, charCount);
+
+    // 计数区
+    charsEl.textContent  = charCount;
+    pixelsEl.textContent = pixelWidth.toFixed(1) + ' px';
+
+    // 进度条(以 1000px 为满)
+    var barPct = Math.min(100, (pixelWidth / 1000) * 100);
+    barFill.style.width = barPct + '%';
+
+    // 三色切换
+    meter.classList.remove('md-status-ok', 'md-status-warn', 'md-status-err');
+    meter.classList.add(cls === 'red' ? 'md-status-err' : (cls === 'yellow' ? 'md-status-warn' : 'md-status-ok'));
+    barFill.classList.remove('md-bar-fill-green', 'md-bar-fill-yellow', 'md-bar-fill-red');
+    barFill.classList.add('md-bar-fill-' + cls);
+    msgEl.textContent = statusMsg(cls);
+
+    // 双视图 SERP 截断(保留"…"高亮已截断)
+    var desktopText = truncateToPixel(text, 920);
+    var mobileText  = truncateToPixel(text, 680);
+    desktopDesc.textContent = desktopText;
+    mobileDesc.textContent  = mobileText;
+    if (desktopText !== text || desktopText.length > 0 && desktopText.charAt(desktopText.length - 1) === '…') {
+      desktopDesc.classList.add('is-truncated');
+    } else {
+      desktopDesc.classList.remove('is-truncated');
+    }
+    if (mobileText !== text || mobileText.length > 0 && mobileText.charAt(mobileText.length - 1) === '…') {
+      mobileDesc.classList.add('is-truncated');
+    } else {
+      mobileDesc.classList.remove('is-truncated');
+    }
+  }
+
+  // ========== 2.3.8 事件绑定(debounce 60ms,IME 中文不卡) ==========
+  var debounceTimer = null;
+  input.addEventListener('input', function () {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(update, 60);
+  });
+
+  // ========== 2.6 复制按钮(navigator.clipboard + execCommand 兜底) ==========
+  copyBtn.addEventListener('click', function () {
+    var text = input.value;
+    if (!text) {
+      showToast('没有内容可复制 — 请先粘贴描述');
+      return;
+    }
+    var truncated = truncateToPixel(text, 920);
+    // 移除末尾省略号(给用户"安全区"版本)
+    if (truncated.charAt(truncated.length - 1) === '…') {
+      truncated = truncated.slice(0, -1).replace(/\s+$/, '');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(truncated).then(
+        function ()  { showToast('已复制到剪贴板 ✓'); },
+        function () { fallbackCopy(truncated); }
+      );
+    } else {
+      fallbackCopy(truncated);
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) {
+      showToast('已复制到剪贴板 ✓');
+    } else {
+      showToast('复制失败 — 请手动选择文本');
+    }
+  }
+
+  // ========== 2.6 Toast 反馈 ==========
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('md-toast-show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('md-toast-show'); }, 1800);
+  }
+
+  // ========== 2.6 Clear 按钮 ==========
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    update();
+    input.focus();
+  });
+
+  // ========== 2.3.9 初始化 ==========
+  update();
+})();
+  </script>
+</div>
