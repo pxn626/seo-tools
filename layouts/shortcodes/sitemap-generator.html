@@ -1,0 +1,897 @@
+<!--
+  Shortcode: sitemap-generator
+  Slug: sitemap-generator
+  Class prefix: sm- (per eng-plan §2 D5)
+  Wrapper ID: sm-tool
+  Zero external CDN/JS (per eng-plan §1.6 / D1)
+  Generator: string concatenation (per D2 — preserves namespace prefixes)
+  Validator: DOMParser (pure parsing)
+  Scoring: 5 categories × 12 sub-checks = 100 pts (eng-plan §5.6)
+  Owner: webpenson-executor-engineering · 2026-07-28
+-->
+<div id="sm-tool">
+<style>
+#sm-tool {
+  --sm-bg:#ffffff; --sm-fg:#0f172a; --sm-muted:#64748b; --sm-border:#e2e8f0;
+  --sm-card-bg:#ffffff; --sm-primary:#2563eb; --sm-primary-fg:#ffffff; --sm-primary-dk:#1d4ed8;
+  --sm-pass:#15803d; --sm-pass-bg:#dcfce7; --sm-warn:#b45309; --sm-warn-bg:#fef3c7;
+  --sm-fail:#b91c1c; --sm-fail-bg:#fee2e2; --sm-banner-bg:#fef3c7;
+  --sm-code-bg:#0f172a; --sm-code-fg:#e2e8f0;
+  --sm-mono:ui-monospace,"SFMono-Regular","Menlo","Consolas",monospace;
+  --sm-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  max-width:920px; margin:24px auto; font-family:var(--sm-sans); color:var(--sm-fg);
+}
+@media (prefers-color-scheme: dark) {
+  #sm-tool {
+    --sm-bg:#0f172a; --sm-fg:#e2e8f0; --sm-muted:#94a3b8;
+    --sm-border:#334155; --sm-card-bg:#1e293b;
+    --sm-pass-bg:#052e16; --sm-warn-bg:#451a03; --sm-fail-bg:#450a0a;
+    --sm-banner-bg:#451a03; --sm-code-bg:#020617;
+  }
+}
+#sm-tool .sm-card { background:var(--sm-card-bg); border:1px solid var(--sm-border); border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+#sm-tool .sm-section-title { font-size:16px; font-weight:700; color:var(--sm-fg); margin:0 0 12px 0; display:flex; align-items:center; gap:8px; }
+#sm-tool .sm-section-num { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--sm-primary); color:var(--sm-primary-fg); font-size:13px; font-weight:700; flex-shrink:0; }
+#sm-tool .sm-hint { font-size:13px; color:var(--sm-muted); margin:8px 0 0 0; line-height:1.55; }
+#sm-tool .sm-tabs { display:flex; gap:4px; margin-bottom:16px; border-bottom:2px solid var(--sm-border); }
+#sm-tool .sm-tab { padding:10px 20px; background:transparent; border:none; border-bottom:2px solid transparent; margin-bottom:-2px; cursor:pointer; font-size:15px; font-weight:600; color:var(--sm-muted); transition:all 0.15s; font-family:inherit; }
+#sm-tool .sm-tab:hover { color:var(--sm-fg); }
+#sm-tool .sm-tab.active { color:var(--sm-primary); border-bottom-color:var(--sm-primary); }
+#sm-tool .sm-type-row { display:flex; flex-wrap:wrap; gap:8px; }
+#sm-tool .sm-type-chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border:1px solid var(--sm-border); border-radius:8px; cursor:pointer; font-size:14px; font-weight:500; background:var(--sm-card-bg); color:var(--sm-fg); transition:all 0.15s; user-select:none; }
+#sm-tool .sm-type-chip:hover:not(.disabled) { border-color:var(--sm-primary); color:var(--sm-primary); }
+#sm-tool .sm-type-chip input { margin:0; cursor:pointer; }
+#sm-tool .sm-type-chip.disabled { opacity:0.55; cursor:not-allowed; background:rgba(0,0,0,0.02); }
+#sm-tool .sm-type-chip .sm-badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:4px; background:var(--sm-warn-bg); color:var(--sm-warn); font-weight:700; margin-left:4px; }
+#sm-tool textarea { width:100%; padding:12px; border:1px solid var(--sm-border); border-radius:8px; font-size:14px; font-family:var(--sm-mono); min-height:140px; resize:vertical; box-sizing:border-box; background:var(--sm-bg); color:var(--sm-fg); line-height:1.5; }
+#sm-tool textarea:focus { outline:none; border-color:var(--sm-primary); box-shadow:0 0 0 3px rgba(37,99,235,0.15); }
+#sm-tool .sm-counter { font-size:12px; color:var(--sm-muted); margin-top:6px; font-family:var(--sm-mono); }
+#sm-tool .sm-counter.warn { color:var(--sm-warn); font-weight:600; }
+#sm-tool .sm-counter.over { color:var(--sm-fail); font-weight:600; }
+#sm-tool .sm-counter-warn { font-size:12px; color:var(--sm-warn); margin-top:4px; padding:6px 10px; background:var(--sm-warn-bg); border-radius:6px; }
+#sm-tool .sm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; }
+#sm-tool .sm-field label { display:block; font-size:13px; font-weight:600; color:var(--sm-fg); margin-bottom:6px; }
+#sm-tool .sm-field input, #sm-tool .sm-field select { width:100%; padding:8px 10px; border:1px solid var(--sm-border); border-radius:6px; font-size:14px; font-family:inherit; background:var(--sm-bg); color:var(--sm-fg); box-sizing:border-box; }
+#sm-tool .sm-field input:focus, #sm-tool .sm-field select:focus { outline:none; border-color:var(--sm-primary); }
+#sm-tool .sm-radio-row { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; }
+#sm-tool .sm-radio-row label { display:flex; align-items:center; gap:4px; font-weight:400; cursor:pointer; }
+#sm-tool .sm-radio-row input[type="date"] { margin-top:6px; }
+#sm-tool .sm-btn { padding:10px 18px; background:var(--sm-card-bg); color:var(--sm-fg); border:1px solid var(--sm-border); border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; transition:all 0.15s; font-family:inherit; display:inline-flex; align-items:center; gap:6px; }
+#sm-tool .sm-btn:hover:not(:disabled) { border-color:var(--sm-primary); color:var(--sm-primary); }
+#sm-tool .sm-btn:disabled { opacity:0.5; cursor:not-allowed; }
+#sm-tool .sm-btn-primary { background:var(--sm-primary); color:var(--sm-primary-fg); border-color:var(--sm-primary); }
+#sm-tool .sm-btn-primary:hover:not(:disabled) { background:var(--sm-primary-dk); border-color:var(--sm-primary-dk); color:var(--sm-primary-fg); }
+#sm-tool .sm-btn.success-flash { background:var(--sm-pass); color:#fff; border-color:var(--sm-pass); }
+#sm-tool .sm-output-head { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+#sm-tool .sm-stats { font-size:12px; color:var(--sm-muted); margin-top:6px; font-family:var(--sm-mono); }
+#sm-tool .sm-actions { display:flex; gap:8px; flex-wrap:wrap; }
+#sm-tool .sm-preview { background:var(--sm-code-bg); color:var(--sm-code-fg); border-radius:10px; padding:16px; font-family:var(--sm-mono); font-size:12px; line-height:1.55; white-space:pre-wrap; word-wrap:break-word; overflow-x:auto; max-height:480px; overflow-y:auto; }
+#sm-tool .sm-tip { margin-top:12px; padding:10px 12px; background:var(--sm-banner-bg); border-radius:8px; font-size:13px; color:var(--sm-fg); }
+#sm-tool .sm-tip a { color:var(--sm-primary); text-decoration:none; font-weight:600; }
+#sm-tool .sm-tip a:hover { text-decoration:underline; }
+#sm-tool .sm-dropzone { border:2px dashed var(--sm-border); border-radius:10px; padding:32px; text-align:center; background:rgba(0,0,0,0.02); transition:all 0.15s; cursor:pointer; }
+#sm-tool .sm-dropzone.dragover { border-color:var(--sm-primary); background:rgba(37,99,235,0.05); }
+#sm-tool .sm-dropzone p { margin:4px 0; font-size:14px; color:var(--sm-fg); }
+#sm-tool .sm-dropzone a { color:var(--sm-primary); text-decoration:none; font-weight:600; cursor:pointer; }
+#sm-tool .sm-dropzone a:hover { text-decoration:underline; }
+#sm-tool .sm-score-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:12px; }
+#sm-tool .sm-score-subtitle { font-size:12px; color:var(--sm-muted); margin-top:2px; }
+#sm-tool .sm-score-display { text-align:right; }
+#sm-tool .sm-score-num { font-size:36px; font-weight:700; color:var(--sm-pass); font-family:var(--sm-mono); line-height:1; }
+#sm-tool .sm-score-num.grade-warn { color:var(--sm-warn); }
+#sm-tool .sm-score-num.grade-fail { color:var(--sm-fail); }
+#sm-tool .sm-score-max { font-size:16px; color:var(--sm-muted); }
+#sm-tool .sm-score-grade { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--sm-pass); margin-top:4px; }
+#sm-tool .sm-score-grade.grade-warn { color:var(--sm-warn); }
+#sm-tool .sm-score-grade.grade-fail { color:var(--sm-fail); }
+#sm-tool .sm-score-bar { height:8px; background:var(--sm-border); border-radius:4px; overflow:hidden; margin-bottom:16px; }
+#sm-tool .sm-score-bar-fill { height:100%; background:var(--sm-pass); transition:width 0.4s ease; }
+#sm-tool .sm-score-bar-fill.grade-warn { background:var(--sm-warn); }
+#sm-tool .sm-score-bar-fill.grade-fail { background:var(--sm-fail); }
+#sm-tool .sm-checks { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+#sm-tool .sm-check-cat { border:1px solid var(--sm-border); border-radius:8px; padding:12px; }
+#sm-tool .sm-check-cat-head { display:flex; justify-content:space-between; font-weight:600; font-size:14px; margin-bottom:8px; }
+#sm-tool .sm-check-cat-head .sm-cat-score { color:var(--sm-muted); font-family:var(--sm-mono); }
+#sm-tool .sm-check-row { display:flex; gap:8px; align-items:flex-start; font-size:12px; padding:4px 0; }
+#sm-tool .sm-check-icon { font-size:14px; line-height:1.3; flex-shrink:0; width:16px; text-align:center; }
+#sm-tool .sm-check-icon.pass { color:var(--sm-pass); }
+#sm-tool .sm-check-icon.warn { color:var(--sm-warn); }
+#sm-tool .sm-check-icon.fail { color:var(--sm-fail); }
+#sm-tool .sm-check-text { flex:1; }
+#sm-tool .sm-check-val { display:block; margin-top:2px; font-family:var(--sm-mono); font-size:11px; color:var(--sm-muted); word-break:break-all; }
+#sm-tool .sm-check-fix { display:block; margin-top:4px; font-size:11px; color:var(--sm-fail); font-style:italic; }
+#sm-tool .sm-errors-warnings { margin:16px 0; }
+#sm-tool .sm-ew-block { border-radius:8px; padding:12px; margin-bottom:8px; border:1px solid; }
+#sm-tool .sm-ew-block.errors { background:var(--sm-fail-bg); border-color:var(--sm-fail); }
+#sm-tool .sm-ew-block.warnings { background:var(--sm-warn-bg); border-color:var(--sm-warn); }
+#sm-tool .sm-ew-head { font-weight:700; font-size:13px; margin-bottom:8px; }
+#sm-tool .sm-ew-block.errors .sm-ew-head { color:var(--sm-fail); }
+#sm-tool .sm-ew-block.warnings .sm-ew-head { color:var(--sm-warn); }
+#sm-tool .sm-ew-item { font-size:12px; margin-bottom:8px; padding:8px; background:var(--sm-card-bg); border-radius:6px; }
+#sm-tool .sm-ew-item:last-child { margin-bottom:0; }
+#sm-tool .sm-ew-type { font-weight:700; font-family:var(--sm-mono); font-size:11px; }
+#sm-tool .sm-ew-loc { color:var(--sm-muted); font-family:var(--sm-mono); font-size:11px; margin-left:6px; }
+#sm-tool .sm-ew-url { display:block; margin:4px 0; font-family:var(--sm-mono); font-size:11px; word-break:break-all; }
+#sm-tool .sm-ew-fix { font-style:italic; color:var(--sm-fail); margin-top:4px; font-size:11px; }
+#sm-tool .sm-history-list { list-style:none; padding:0; margin:0; }
+#sm-tool .sm-history-list li { padding:8px 0; border-bottom:1px dashed var(--sm-border); font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+#sm-tool .sm-history-list li:last-child { border-bottom:none; }
+#sm-tool .sm-history-score { font-family:var(--sm-mono); font-weight:700; padding:2px 6px; border-radius:4px; margin-right:8px; font-size:11px; }
+#sm-tool .sm-history-score.score-good { background:var(--sm-pass-bg); color:var(--sm-pass); }
+#sm-tool .sm-history-score.score-warn { background:var(--sm-warn-bg); color:var(--sm-warn); }
+#sm-tool .sm-history-score.score-fail { background:var(--sm-fail-bg); color:var(--sm-fail); }
+#sm-tool .sm-history-meta { color:var(--sm-muted); font-size:11px; font-family:var(--sm-mono); }
+#sm-tool .sm-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--sm-pass); color:#fff; padding:10px 20px; border-radius:8px; font-size:14px; font-weight:600; box-shadow:0 4px 12px rgba(0,0,0,0.15); opacity:0; pointer-events:none; transition:opacity 0.2s, transform 0.2s; z-index:9999; font-family:var(--sm-sans); }
+#sm-tool .sm-toast.show { opacity:1; transform:translateX(-50%) translateY(-8px); }
+@media (max-width:640px) {
+  #sm-tool .sm-tab { padding:8px 12px; font-size:14px; }
+  #sm-tool .sm-type-row { gap:6px; }
+  #sm-tool .sm-type-chip { padding:6px 10px; font-size:13px; }
+  #sm-tool .sm-output-head { flex-direction:column; align-items:flex-start; }
+  #sm-tool .sm-score-head { flex-direction:column; align-items:flex-start; }
+  #sm-tool .sm-score-display { text-align:left; }
+  #sm-tool .sm-grid { grid-template-columns:1fr; }
+}
+@media (prefers-color-scheme: dark) {
+  #sm-tool .sm-card { box-shadow:0 1px 3px rgba(0,0,0,0.4); }
+  #sm-tool .sm-type-chip.disabled { background:rgba(255,255,255,0.02); }
+  #sm-tool .sm-dropzone { background:rgba(255,255,255,0.02); }
+  #sm-tool .sm-ew-item { background:rgba(0,0,0,0.2); }
+}
+</style>
+
+<!-- Tab nav -->
+<div class="sm-tabs">
+  <button type="button" class="sm-tab active" data-sm-mode="generate">🛠 Generate</button>
+  <button type="button" class="sm-tab" data-sm-mode="validate">✅ Validate</button>
+</div>
+
+<!-- Generate panel -->
+<div class="sm-panel" id="sm-panel-generate">
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">1</span> Sitemap type</div>
+    <div class="sm-type-row" id="sm-type-row">
+      <label class="sm-type-chip"><input type="radio" name="sm-type" value="standard" checked> <span>Standard</span></label>
+      <label class="sm-type-chip disabled"><input type="radio" name="sm-type" value="news" disabled> <span>News <span class="sm-badge">v1.1</span></span></label>
+      <label class="sm-type-chip disabled"><input type="radio" name="sm-type" value="image" disabled> <span>Image <span class="sm-badge">v1.1</span></span></label>
+      <label class="sm-type-chip disabled"><input type="radio" name="sm-type" value="video" disabled> <span>Video <span class="sm-badge">v1.1</span></span></label>
+      <label class="sm-type-chip disabled"><input type="radio" name="sm-type" value="mobile" disabled> <span>Mobile <span class="sm-badge">v1.1</span></span></label>
+      <label class="sm-type-chip disabled"><input type="radio" name="sm-type" value="hreflang" disabled> <span>Hreflang <span class="sm-badge">v1.1</span></span></label>
+    </div>
+    <p class="sm-hint">🔒 News / Image / Video / Mobile / Hreflang are coming in v1.1 (Q4 2026). <strong>Validation mode works for all 6 types right now</strong> — paste any existing sitemap to check it.</p>
+  </div>
+
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">2</span> URL list (one per line)</div>
+    <textarea id="sm-url-list" rows="10" placeholder="https://example.com/
+https://example.com/about
+https://example.com/contact
+…"></textarea>
+    <div class="sm-counter" id="sm-url-counter">0 / 5000 URLs</div>
+    <div class="sm-counter-warn" id="sm-url-warn" hidden>⚠ Over 5000 URLs may slow down on mobile devices</div>
+  </div>
+
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">3</span> Common options</div>
+    <div class="sm-grid">
+      <div class="sm-field">
+        <label for="sm-changefreq">Changefreq</label>
+        <select id="sm-changefreq">
+          <option value="always">&lt; hourly</option>
+          <option value="hourly">hourly</option>
+          <option value="daily">daily</option>
+          <option value="weekly" selected>weekly</option>
+          <option value="monthly">monthly</option>
+          <option value="yearly">yearly</option>
+          <option value="never">never</option>
+        </select>
+      </div>
+      <div class="sm-field">
+        <label for="sm-priority">Priority (0.0–1.0)</label>
+        <input type="number" id="sm-priority" min="0" max="1" step="0.1" value="0.5">
+      </div>
+      <div class="sm-field">
+        <label>Lastmod</label>
+        <div class="sm-radio-row">
+          <label><input type="radio" name="sm-lastmod" value="today" checked> Today</label>
+          <label><input type="radio" name="sm-lastmod" value="custom"> Custom</label>
+          <label><input type="radio" name="sm-lastmod" value="blank"> Leave blank</label>
+        </div>
+        <input type="date" id="sm-lastmod-custom" hidden>
+      </div>
+    </div>
+  </div>
+
+  <div class="sm-card">
+    <button type="button" class="sm-btn sm-btn-primary" id="sm-generate-btn">🛠 Generate Sitemap</button>
+  </div>
+
+  <div class="sm-card" id="sm-output-card" hidden>
+    <div class="sm-output-head">
+      <div>
+        <div class="sm-section-title" style="margin:0;"><span class="sm-section-num">4</span> Generated XML</div>
+        <div class="sm-stats" id="sm-stats"></div>
+      </div>
+      <div class="sm-actions">
+        <button type="button" class="sm-btn" id="sm-copy-btn">📋 Copy XML</button>
+        <button type="button" class="sm-btn sm-btn-primary" id="sm-download-btn">⬇ Download sitemap.xml</button>
+      </div>
+    </div>
+    <pre class="sm-preview" id="sm-xml-preview"></pre>
+    <div class="sm-tip">💡 Tip: After uploading <code>sitemap.xml</code> to your site root, submit it in <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>.</div>
+  </div>
+</div>
+
+<!-- Validate panel -->
+<div class="sm-panel" id="sm-panel-validate" hidden>
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">1</span> Paste your sitemap.xml</div>
+    <textarea id="sm-validate-input" rows="10" placeholder="Paste your full sitemap.xml content here…"></textarea>
+    <div class="sm-counter" id="sm-validate-counter">0 bytes · 0 URLs detected</div>
+  </div>
+
+  <div class="sm-card">
+    <div class="sm-section-title"><span class="sm-section-num">2</span> Or upload / drag-and-drop a .xml file</div>
+    <div class="sm-dropzone" id="sm-dropzone">
+      <input type="file" id="sm-file-input" accept=".xml,application/xml,text/xml" hidden>
+      <p>📁 Drag a <code>.xml</code> file here, or <a href="#" id="sm-browse-link">click to browse</a></p>
+      <p class="sm-hint">Files up to 5 MB. Files are read entirely in your browser — no upload.</p>
+    </div>
+  </div>
+
+  <div class="sm-card">
+    <button type="button" class="sm-btn sm-btn-primary" id="sm-validate-btn">✅ Validate Sitemap</button>
+  </div>
+
+  <div class="sm-card" id="sm-results-card" hidden>
+    <div class="sm-score-head">
+      <div>
+        <div class="sm-section-title" style="margin:0;">Validation Result</div>
+        <div class="sm-score-subtitle" id="sm-score-subtitle">Sitemap quality score</div>
+      </div>
+      <div class="sm-score-display">
+        <span class="sm-score-num" id="sm-score-num">—</span>
+        <span class="sm-score-max">/100</span>
+        <div class="sm-score-grade" id="sm-score-grade">—</div>
+      </div>
+    </div>
+    <div class="sm-score-bar">
+      <div class="sm-score-bar-fill" id="sm-score-bar-fill" style="width:0%"></div>
+    </div>
+    <div class="sm-stats" id="sm-validate-stats"></div>
+
+    <div class="sm-checks" id="sm-checks"></div>
+    <div class="sm-errors-warnings" id="sm-errors-warnings"></div>
+
+    <div class="sm-actions">
+      <button type="button" class="sm-btn" id="sm-copy-md-btn">📋 Copy as Markdown</button>
+      <button type="button" class="sm-btn" id="sm-reset-btn">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div class="sm-card sm-history-card" id="sm-history-card" hidden>
+    <div class="sm-section-title">Recent (this device)</div>
+    <ul class="sm-history-list" id="sm-history-list"></ul>
+  </div>
+</div>
+
+<div class="sm-toast" id="sm-toast">已复制</div>
+
+<script>
+(function(){
+  'use strict';
+  var root = document.getElementById('sm-tool');
+  if (!root) return;
+
+  // ========== Config ==========
+  var HISTORY_KEY = 'sm_validate_history_v1';
+  var HISTORY_MAX = 10;
+  var URL_SOFT_CAP = 5000;
+  var FILE_SOFT_CAP_BYTES = 5 * 1024 * 1024;
+  var HARD_FILE_LIMIT = 10 * 1024 * 1024;
+
+  // ========== Tab switching ==========
+  function activateMode(mode) {
+    if (mode !== 'generate' && mode !== 'validate') mode = 'generate';
+    var tabs = root.querySelectorAll('.sm-tab');
+    Array.prototype.forEach.call(tabs, function(t){
+      t.classList.toggle('active', t.getAttribute('data-sm-mode') === mode);
+    });
+    var g = root.querySelector('#sm-panel-generate');
+    var v = root.querySelector('#sm-panel-validate');
+    if (g) g.hidden = (mode !== 'generate');
+    if (v) v.hidden = (mode !== 'validate');
+    try { if (history && history.replaceState) history.replaceState(null, '', '#mode=' + mode); } catch (e) {}
+  }
+  Array.prototype.forEach.call(root.querySelectorAll('.sm-tab'), function(tab){
+    tab.addEventListener('click', function(){
+      activateMode(tab.getAttribute('data-sm-mode'));
+    });
+  });
+  var initHash = (location.hash || '').replace('#mode=', '');
+  activateMode(initHash);
+
+  // ========== Helpers ==========
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function todayISO() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function sizeStr(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(2) + ' MB';
+  }
+  function gradeFor(score) {
+    if (score >= 80) return 'good';
+    if (score >= 60) return 'warn';
+    return 'fail';
+  }
+  function gradeLabel(score) {
+    if (score >= 80) return 'Good';
+    if (score >= 60) return 'Needs work';
+    return 'Critical';
+  }
+
+  // ========== Toast ==========
+  var $toast = root.querySelector('#sm-toast');
+  var toastTimer = null;
+  function showToast(msg, isErr) {
+    if (!$toast) return;
+    $toast.textContent = msg;
+    $toast.style.background = isErr ? 'var(--sm-fail)' : 'var(--sm-pass)';
+    $toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ $toast.classList.remove('show'); }, 1800);
+  }
+
+  // ====================================================================
+  // GENERATOR
+  // ====================================================================
+  var $urlList     = root.querySelector('#sm-url-list');
+  var $urlCounter  = root.querySelector('#sm-url-counter');
+  var $urlWarn     = root.querySelector('#sm-url-warn');
+  var $lastmodCustom = root.querySelector('#sm-lastmod-custom');
+  var $genBtn      = root.querySelector('#sm-generate-btn');
+  var $outputCard  = root.querySelector('#sm-output-card');
+  var $preview     = root.querySelector('#sm-xml-preview');
+  var $stats       = root.querySelector('#sm-stats');
+  var $copyBtn     = root.querySelector('#sm-copy-btn');
+  var $dlBtn       = root.querySelector('#sm-download-btn');
+
+  var lastXml = '';
+  var lastFilename = 'sitemap.xml';
+
+  function getUrls() {
+    return ($urlList.value || '').split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  }
+  function updateUrlCounter() {
+    var n = getUrls().length;
+    $urlCounter.textContent = n + ' / ' + URL_SOFT_CAP + ' URLs';
+    $urlCounter.classList.remove('warn', 'over');
+    if (n > URL_SOFT_CAP) {
+      $urlCounter.classList.add('over');
+      $urlWarn.hidden = false;
+    } else if (n > URL_SOFT_CAP * 0.8) {
+      $urlCounter.classList.add('warn');
+      $urlWarn.hidden = true;
+    } else {
+      $urlWarn.hidden = true;
+    }
+  }
+  if ($urlList) $urlList.addEventListener('input', updateUrlCounter);
+  Array.prototype.forEach.call(root.querySelectorAll('input[name="sm-lastmod"]'), function(r){
+    r.addEventListener('change', function(){
+      $lastmodCustom.hidden = (this.value !== 'custom');
+      if (this.value === 'custom' && !$lastmodCustom.value) $lastmodCustom.value = todayISO();
+    });
+  });
+  updateUrlCounter();
+
+  // ----- String-concat builder (preserves namespace prefixes per D2) -----
+  function buildUrlBlockStandard(loc, changefreq, priority, lastmod) {
+    var lines = ['  <url>'];
+    lines.push('    <loc>' + esc(loc) + '</loc>');
+    if (lastmod) lines.push('    <lastmod>' + esc(lastmod) + '</lastmod>');
+    if (changefreq) lines.push('    <changefreq>' + esc(changefreq) + '</changefreq>');
+    if (priority !== '' && priority !== null && priority !== undefined) {
+      lines.push('    <priority>' + esc(String(priority)) + '</priority>');
+    }
+    lines.push('  </url>');
+    return lines.join('\n');
+  }
+  function buildSitemapStandard(urls, opts) {
+    var header = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    var footer = '</urlset>';
+    var body = urls.map(function(u){
+      return buildUrlBlockStandard(u, opts.changefreq, opts.priority, opts.lastmod);
+    }).join('\n');
+    return header + '\n' + body + '\n' + footer + '\n';
+  }
+  // v1.1 stubs (D3)
+  function buildSitemapNews(urls, opts)     { return ''; }
+  function buildSitemapImage(urls, opts)    { return ''; }
+  function buildSitemapVideo(urls, opts)    { return ''; }
+  function buildSitemapMobile(urls, opts)   { return ''; }
+  function buildSitemapHreflang(urls, opts) { return ''; }
+
+  function getSelectedType() {
+    var checked = root.querySelector('input[name="sm-type"]:checked');
+    return checked ? checked.value : 'standard';
+  }
+  function readOptions() {
+    var lastmodRadio = root.querySelector('input[name="sm-lastmod"]:checked');
+    var lastmodValue = '';
+    if (!lastmodRadio) lastmodRadio = { value: 'today' };
+    if (lastmodRadio.value === 'today') lastmodValue = todayISO();
+    else if (lastmodRadio.value === 'custom') lastmodValue = $lastmodCustom.value || todayISO();
+    else lastmodValue = '';
+    return {
+      changefreq: root.querySelector('#sm-changefreq').value,
+      priority: root.querySelector('#sm-priority').value,
+      lastmod: lastmodValue
+    };
+  }
+
+  if ($genBtn) $genBtn.addEventListener('click', function(){
+    var urls = getUrls();
+    if (urls.length === 0) { showToast('Please paste at least one URL', true); return; }
+    var type = getSelectedType();
+    var opts = readOptions();
+    var xml = '';
+    var filename = 'sitemap.xml';
+    switch (type) {
+      case 'standard': xml = buildSitemapStandard(urls, opts); filename = 'sitemap.xml'; break;
+      case 'news':     xml = buildSitemapNews(urls, opts);     filename = 'sitemap-news-' + todayISO() + '.xml'; break;
+      case 'image':    xml = buildSitemapImage(urls, opts);    filename = 'sitemap-image-' + todayISO() + '.xml'; break;
+      case 'video':    xml = buildSitemapVideo(urls, opts);    filename = 'sitemap-video-' + todayISO() + '.xml'; break;
+      case 'mobile':   xml = buildSitemapMobile(urls, opts);   filename = 'sitemap-mobile-' + todayISO() + '.xml'; break;
+      case 'hreflang': xml = buildSitemapHreflang(urls, opts); filename = 'sitemap-hreflang-' + todayISO() + '.xml'; break;
+      default: xml = buildSitemapStandard(urls, opts); filename = 'sitemap.xml';
+    }
+    if (!xml) {
+      showToast('This sitemap type is not yet implemented (v1.1). Validation mode works for all 6 types — paste your existing sitemap to verify.', true);
+      return;
+    }
+    lastXml = xml;
+    lastFilename = filename;
+    if ($preview) $preview.textContent = xml;
+    var bytes = new Blob([xml]).size;
+    if ($stats) $stats.textContent = urls.length + ' URLs · ' + sizeStr(bytes) + ' · ' + todayISO();
+    if ($outputCard) {
+      $outputCard.hidden = false;
+      try { $outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+  });
+
+  // ----- Copy / Download -----
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { return navigator.clipboard.writeText(text); } catch (e) {}
+    }
+    return new Promise(function(resolve, reject){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try {
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error('execCommand failed'));
+      } catch (e) { try { document.body.removeChild(ta); } catch(_){} reject(e); }
+    });
+  }
+  if ($copyBtn) $copyBtn.addEventListener('click', function(){
+    copyText(lastXml).then(function(){
+      var orig = $copyBtn.textContent; $copyBtn.textContent = '✓ 已复制'; $copyBtn.classList.add('success-flash');
+      setTimeout(function(){ $copyBtn.textContent = orig; $copyBtn.classList.remove('success-flash'); }, 1400);
+    }).catch(function(){ showToast('复制失败,请手动选择文本', true); });
+  });
+
+  function downloadFile(text, filename) {
+    var blob = new Blob([text], { type: 'application/xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  if ($dlBtn) $dlBtn.addEventListener('click', function(){
+    downloadFile(lastXml, lastFilename);
+    showToast('已下载 ' + lastFilename);
+  });
+
+  // ====================================================================
+  // VALIDATOR
+  // ====================================================================
+  var $vInput     = root.querySelector('#sm-validate-input');
+  var $vCounter   = root.querySelector('#sm-validate-counter');
+  var $dropzone   = root.querySelector('#sm-dropzone');
+  var $fileInput  = root.querySelector('#sm-file-input');
+  var $browseLink = root.querySelector('#sm-browse-link');
+  var $vBtn       = root.querySelector('#sm-validate-btn');
+  var $rCard      = root.querySelector('#sm-results-card');
+  var $scoreNum   = root.querySelector('#sm-score-num');
+  var $scoreGrade = root.querySelector('#sm-score-grade');
+  var $scoreFill  = root.querySelector('#sm-score-bar-fill');
+  var $vStats     = root.querySelector('#sm-validate-stats');
+  var $checks     = root.querySelector('#sm-checks');
+  var $ewBlock    = root.querySelector('#sm-errors-warnings');
+  var $copyMdBtn  = root.querySelector('#sm-copy-md-btn');
+  var $resetBtn   = root.querySelector('#sm-reset-btn');
+  var $hCard      = root.querySelector('#sm-history-card');
+  var $hList      = root.querySelector('#sm-history-list');
+
+  var lastValidation = null;
+
+  if ($vInput) $vInput.addEventListener('input', function(){
+    var s = $vInput.value || '';
+    var bytes = new Blob([s]).size;
+    var urlGuess = (s.match(/<loc>/g) || []).length;
+    $vCounter.textContent = bytes + ' bytes · ~' + urlGuess + ' URLs detected';
+    $vCounter.classList.remove('over');
+    if (bytes > FILE_SOFT_CAP_BYTES) $vCounter.classList.add('over');
+  });
+
+  if ($dropzone) {
+    ['dragenter','dragover'].forEach(function(evt){
+      $dropzone.addEventListener(evt, function(e){ e.preventDefault(); e.stopPropagation(); $dropzone.classList.add('dragover'); });
+    });
+    ['dragleave','drop'].forEach(function(evt){
+      $dropzone.addEventListener(evt, function(e){ e.preventDefault(); e.stopPropagation(); $dropzone.classList.remove('dragover'); });
+    });
+    $dropzone.addEventListener('drop', function(e){
+      var dt = e.dataTransfer;
+      if (dt && dt.files && dt.files.length) loadFile(dt.files[0]);
+    });
+  }
+  if ($browseLink) $browseLink.addEventListener('click', function(e){ e.preventDefault(); $fileInput.click(); });
+  if ($dropzone) $dropzone.addEventListener('click', function(e){
+    if (e.target === $browseLink) return;
+    $fileInput.click();
+  });
+  if ($fileInput) $fileInput.addEventListener('change', function(){
+    if (this.files && this.files.length) loadFile(this.files[0]);
+  });
+
+  function loadFile(file) {
+    if (!file.name.match(/\.xml$/i) && file.type !== 'text/xml' && file.type !== 'application/xml') {
+      showToast('Please drop a .xml file', true); return;
+    }
+    if (file.size > HARD_FILE_LIMIT) { showToast('File too large (>10 MB)', true); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      $vInput.value = e.target.result;
+      $vInput.dispatchEvent(new Event('input'));
+      runValidate();
+    };
+    reader.onerror = function(){ showToast('Failed to read file', true); };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  if ($vBtn) $vBtn.addEventListener('click', runValidate);
+
+  function runValidate() {
+    var xml = ($vInput.value || '').trim();
+    if (!xml) { showToast('Please paste sitemap XML or drop a file', true); return; }
+
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(xml, 'application/xml');
+
+    var parseError = doc.getElementsByTagName('parsererror')[0];
+    if (parseError) {
+      renderParseError(xml, parseError);
+      return;
+    }
+
+    var typeInfo = detectType(doc);
+    var urls = extractUrls(doc, typeInfo);
+    var errors = [];
+    var warnings = [];
+    var seen = {};
+    var validFreq = ['always','hourly','daily','weekly','monthly','yearly','never'];
+
+    urls.forEach(function(item, idx){
+      if (seen[item.loc]) warnings.push({ type: 'Duplicate URL', line: idx+1, url: item.loc, fix: 'Remove duplicate <url> entries — Google ignores them' });
+      seen[item.loc] = true;
+      if (!item.lastmod) warnings.push({ type: 'Missing <lastmod>', line: idx+1, url: item.loc, fix: 'Add <lastmod>YYYY-MM-DD</lastmod> to help Google re-crawl' });
+      if (item.priority !== null && (parseFloat(item.priority) < 0 || parseFloat(item.priority) > 1)) {
+        errors.push({ type: 'Invalid <priority>', line: idx+1, url: item.loc, fix: 'Priority must be between 0.0 and 1.0' });
+      }
+      if (item.changefreq && validFreq.indexOf(item.changefreq) === -1) {
+        warnings.push({ type: 'Invalid <changefreq>', line: idx+1, url: item.loc, fix: 'Valid values: ' + validFreq.join(', ') });
+      }
+      if (item.loc && !/^https?:\/\//i.test(item.loc)) {
+        errors.push({ type: 'Invalid URL format', line: idx+1, url: item.loc, fix: 'URLs must start with http:// or https:// (absolute)' });
+      }
+    });
+
+    var score = computeScore(doc, urls, errors, warnings, typeInfo, xml);
+
+    var result = {
+      score: score,
+      type: typeInfo,
+      urlCount: urls.length,
+      fileSize: new Blob([xml]).size,
+      errors: errors,
+      warnings: warnings,
+      xml: xml,
+      categories: score.categories,
+      grade: gradeFor(score.total)
+    };
+    lastValidation = result;
+    renderResults(result);
+    pushHistory(result);
+  }
+
+  function detectType(doc) {
+    var ns = {
+      news:    'http://www.google.com/schemas/sitemap-news/0.9',
+      image:   'http://www.google.com/schemas/sitemap-image/1.1',
+      video:   'http://www.google.com/schemas/sitemap-video/1.1',
+      mobile:  'http://www.google.com/schemas/sitemap-mobile/1.0',
+      xhtml:   'http://www.w3.org/1999/xhtml'
+    };
+    var rootEl = doc.documentElement;
+    if (!rootEl) return { primary: 'unknown', namespaces: [], isIndex: false };
+    var localName = rootEl.localName;
+    if (localName === 'sitemapindex') return { primary: 'sitemapindex', namespaces: [], isIndex: true };
+    if (localName !== 'urlset') return { primary: 'unknown (' + localName + ')', namespaces: [], isIndex: false };
+    var found = [];
+    var firstUrl = doc.getElementsByTagName('url')[0];
+    if (firstUrl) {
+      for (var i = 0; i < firstUrl.children.length; i++) {
+        var child = firstUrl.children[i];
+        var prefix = child.prefix || '';
+        var nsUri = child.namespaceURI || '';
+        if (prefix === 'news' || nsUri === ns.news) found.push('news');
+        else if (prefix === 'image' || nsUri === ns.image) found.push('image');
+        else if (prefix === 'video' || nsUri === ns.video) found.push('video');
+        else if (prefix === 'mobile' || nsUri === ns.mobile) found.push('mobile');
+        else if (prefix === 'xhtml' || nsUri === ns.xhtml) found.push('hreflang');
+      }
+    }
+    var primary = found.length > 0 ? found[0] : 'standard';
+    return { primary: primary, namespaces: found, isIndex: false };
+  }
+
+  function extractUrls(doc /*, typeInfo*/) {
+    var nodes = doc.getElementsByTagName('url');
+    var result = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      result.push({
+        loc: getChildText(node, 'loc'),
+        lastmod: getChildText(node, 'lastmod'),
+        changefreq: getChildText(node, 'changefreq'),
+        priority: getChildText(node, 'priority')
+      });
+    }
+    return result;
+  }
+  function getChildText(parent, localName) {
+    for (var i = 0; i < parent.children.length; i++) {
+      if (parent.children[i].localName === localName) return parent.children[i].textContent.trim();
+    }
+    return null;
+  }
+
+  // ---- Scoring (verbatim from strategy §6.5, eng-plan §5.6) ----
+  function computeScore(doc, urls, errors, warnings, typeInfo, rawXml) {
+    var xmlEl = doc.documentElement;
+    var hasXmlDecl = (rawXml || '').indexOf('<?xml') === 0;
+    var hasCorrectRoot = xmlEl && xmlEl.localName === 'urlset';
+
+    var invalidUrlCount = errors.filter(function(e){ return /URL format/.test(e.type); }).length;
+    var dupCount = warnings.filter(function(w){ return /Duplicate/.test(w.type); }).length;
+
+    var withLastmod = urls.filter(function(u){ return u.lastmod; }).length;
+    var lastmodRatio = urls.length === 0 ? 1 : withLastmod / urls.length;
+    var validLastmodCount = urls.filter(function(u){
+      if (!u.lastmod) return false;
+      return /^\d{4}-\d{2}-\d{2}/.test(u.lastmod);
+    }).length;
+
+    var prioOk = urls.filter(function(u){
+      return u.priority === null || (parseFloat(u.priority) >= 0 && parseFloat(u.priority) <= 1);
+    }).length;
+    var freqOk = urls.filter(function(u){
+      if (!u.changefreq) return true;
+      return validFreq.indexOf(u.changefreq) !== -1;
+    }).length;
+    var fileSize = new Blob([rawXml || '']).size;
+    var sizeOk = fileSize < 50 * 1024 * 1024;
+
+    var hasXmlSyntaxErr = errors.filter(function(e){ return /XML|parse/i.test(e.type); }).length > 0;
+
+    var c1checks = [
+      { status: hasXmlSyntaxErr ? 'fail' : 'pass', score: hasXmlSyntaxErr ? 0 : 25, label: 'Valid XML (DOMParser parses without error)' },
+      { status: hasXmlDecl ? 'pass' : 'warn', score: hasXmlDecl ? 5 : 3, label: 'XML declaration present', fix: hasXmlDecl ? null : 'Add <?xml version="1.0" encoding="UTF-8"?> as first line' },
+      { status: hasCorrectRoot ? 'pass' : 'fail', score: hasCorrectRoot ? 5 : 0, label: 'Root element is <urlset> with correct namespace' }
+    ];
+    var c2checks = [
+      { status: invalidUrlCount === 0 ? 'pass' : 'fail', score: invalidUrlCount === 0 ? 15 : Math.max(0, 15 - invalidUrlCount * 3), label: 'All <loc> URLs are absolute (http/https)' },
+      { status: dupCount === 0 ? 'pass' : 'warn', score: dupCount === 0 ? 10 : Math.max(0, 10 - dupCount), label: 'No duplicate URLs', fix: dupCount > 0 ? 'Remove duplicate <url> entries' : null }
+    ];
+    var c3checks = [
+      { status: lastmodRatio >= 0.8 ? 'pass' : (lastmodRatio >= 0.5 ? 'warn' : 'fail'), score: Math.round(lastmodRatio * 10), label: '≥80% of URLs have <lastmod> (' + Math.round(lastmodRatio * 100) + '%)', fix: lastmodRatio < 0.8 ? 'Add <lastmod>YYYY-MM-DD</lastmod> to most URLs' : null },
+      { status: validLastmodCount === urls.length ? 'pass' : 'warn', score: validLastmodCount === urls.length ? 5 : 2, label: '<lastmod> uses W3C date format (YYYY-MM-DD or ISO 8601)' }
+    ];
+    var c4checks = [
+      { status: prioOk === urls.length ? 'pass' : 'fail', score: prioOk === urls.length ? 5 : 0, label: '<priority> values in 0.0–1.0 range' },
+      { status: freqOk === urls.length ? 'pass' : 'warn', score: freqOk === urls.length ? 5 : 2, label: '<changefreq> uses valid enum values' },
+      { status: sizeOk ? 'pass' : 'warn', score: sizeOk ? 5 : 2, label: 'File size < 50 MB (Google hard limit)', value: (fileSize/1024/1024).toFixed(2) + ' MB', fix: sizeOk ? null : 'Split into sitemap index with multiple files' }
+    ];
+    var c5checks = [
+      { status: typeInfo.primary === 'standard' ? 'pass' : 'warn', score: typeInfo.primary === 'standard' ? 5 : 2, label: 'Sitemap type matches expected (Standard / News / Image / Video / Mobile / Hreflang)' },
+      { status: urls.length > 0 && urls.length <= 50000 ? 'pass' : 'warn', score: urls.length > 0 && urls.length <= 50000 ? 5 : 2, label: 'URL count ≤ 50,000 (Google hard limit)', value: urls.length + ' URLs', fix: (urls.length > 50000) ? 'Split into sitemap index with multiple files' : null }
+    ];
+
+    var sum = function(arr){ var s=0; arr.forEach(function(c){ s += (c.score||0); }); return s; };
+    var c1 = { name: 'XML Syntax', max: 35, score: sum(c1checks), checks: c1checks };
+    var c2 = { name: 'URL Validity', max: 25, score: sum(c2checks), checks: c2checks };
+    var c3 = { name: 'Completeness', max: 15, score: sum(c3checks), checks: c3checks };
+    var c4 = { name: 'Best Practices', max: 15, score: sum(c4checks), checks: c4checks };
+    var c5 = { name: 'Type-Specific (' + typeInfo.primary + ')', max: 10, score: sum(c5checks), checks: c5checks };
+
+    return {
+      total: c1.score + c2.score + c3.score + c4.score + c5.score,
+      categories: [c1, c2, c3, c4, c5]
+    };
+  }
+
+  function renderParseError(xml, parseError) {
+    var grade = 'fail';
+    if ($scoreNum) { $scoreNum.textContent = '0'; $scoreNum.className = 'sm-score-num grade-' + grade; }
+    if ($scoreGrade) { $scoreGrade.textContent = 'XML Parse Error'; $scoreGrade.className = 'sm-score-grade grade-' + grade; }
+    if ($scoreFill) { $scoreFill.style.width = '0%'; $scoreFill.className = 'sm-score-bar-fill grade-' + grade; }
+    if ($vStats) $vStats.textContent = '0 URLs · ' + sizeStr(new Blob([xml]).size) + ' · parse failed';
+
+    var errText = (parseError.textContent || 'XML parse error').slice(0, 400);
+    var lineMatch = errText.match(/line\s*[:=]?\s*(\d+)/i);
+    var colMatch = errText.match(/column\s*[:=]?\s*(\d+)/i);
+    var line = lineMatch ? lineMatch[1] : '?';
+    var col = colMatch ? colMatch[1] : '?';
+
+    if ($checks) $checks.innerHTML = '';
+    if ($ewBlock) {
+      $ewBlock.innerHTML =
+        '<div class="sm-ew-block errors"><div class="sm-ew-head">❌ XML Parse Error (line ' + esc(line) + ', col ' + esc(col) + ')</div>' +
+        '<div class="sm-ew-item"><span class="sm-ew-type">XML syntax</span>' +
+        '<span class="sm-ew-loc">line ' + esc(line) + ', col ' + esc(col) + '</span>' +
+        '<div class="sm-ew-fix">Fix: ' + esc(errText) + '</div></div></div>';
+    }
+    if ($rCard) $rCard.hidden = false;
+    lastValidation = null;
+  }
+
+  function renderResults(result) {
+    var grade = result.grade;
+    if ($scoreNum) { $scoreNum.textContent = result.score; $scoreNum.className = 'sm-score-num grade-' + grade; }
+    if ($scoreGrade) { $scoreGrade.textContent = gradeLabel(result.score); $scoreGrade.className = 'sm-score-grade grade-' + grade; }
+    if ($scoreFill) { $scoreFill.style.width = result.score + '%'; $scoreFill.className = 'sm-score-bar-fill grade-' + grade; }
+    if ($vStats) {
+      $vStats.textContent = result.urlCount + ' URLs · ' + sizeStr(result.fileSize) + ' · sitemap-' + result.type.primary;
+    }
+    if ($checks) {
+      var html = '';
+      result.categories.forEach(function(cat){
+        html += '<div class="sm-check-cat"><div class="sm-check-cat-head"><span>' + esc(cat.name) + '</span><span class="sm-cat-score">' + cat.score + ' / ' + cat.max + '</span></div>';
+        cat.checks.forEach(function(c){
+          var icon = c.status === 'pass' ? '✓' : (c.status === 'warn' ? '⚠' : '✗');
+          html += '<div class="sm-check-row"><span class="sm-check-icon ' + c.status + '">' + icon + '</span><div class="sm-check-text">' + esc(c.label);
+          if (c.value) html += '<span class="sm-check-val">' + esc(c.value) + '</span>';
+          if (c.fix) html += '<span class="sm-check-fix">' + esc(c.fix) + '</span>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+      });
+      $checks.innerHTML = html;
+    }
+    if ($ewBlock) {
+      var ew = '';
+      if (result.errors.length > 0) {
+        ew += '<div class="sm-ew-block errors"><div class="sm-ew-head">❌ Errors (' + result.errors.length + ')</div>';
+        result.errors.forEach(function(e){
+          ew += '<div class="sm-ew-item"><span class="sm-ew-type">' + esc(e.type) + '</span><span class="sm-ew-loc">URL #' + esc(e.line) + '</span>' +
+                '<span class="sm-ew-url">' + esc(e.url || '') + '</span>' +
+                '<div class="sm-ew-fix">' + esc(e.fix || '') + '</div></div>';
+        });
+        ew += '</div>';
+      }
+      if (result.warnings.length > 0) {
+        ew += '<div class="sm-ew-block warnings"><div class="sm-ew-head">⚠ Warnings (' + result.warnings.length + ')</div>';
+        result.warnings.slice(0, 20).forEach(function(w){
+          ew += '<div class="sm-ew-item"><span class="sm-ew-type">' + esc(w.type) + '</span><span class="sm-ew-loc">URL #' + esc(w.line) + '</span>' +
+                '<span class="sm-ew-url">' + esc(w.url || '') + '</span>' +
+                '<div class="sm-ew-fix">' + esc(w.fix || '') + '</div></div>';
+        });
+        if (result.warnings.length > 20) {
+          ew += '<div class="sm-ew-item"><span class="sm-ew-type">… and ' + (result.warnings.length - 20) + ' more</span></div>';
+        }
+        ew += '</div>';
+      }
+      if (result.errors.length === 0 && result.warnings.length === 0) {
+        ew = '<div class="sm-ew-block" style="background:var(--sm-pass-bg);border-color:var(--sm-pass);"><div class="sm-ew-head" style="color:var(--sm-pass);">✅ All checks passed — no errors or warnings</div></div>';
+      }
+      $ewBlock.innerHTML = ew;
+    }
+    if ($rCard) $rCard.hidden = false;
+    renderHistory();
+  }
+
+  // ---- Copy as Markdown ----
+  if ($copyMdBtn) $copyMdBtn.addEventListener('click', function(){
+    if (!lastValidation) return;
+    var r = lastValidation;
+    var md = '# Sitemap Validation Report\n\n' +
+             '**Score:** ' + r.score + ' / 100 (' + gradeLabel(r.score) + ')\n' +
+             '**Type:** ' + r.type.primary + '\n' +
+             '**URLs:** ' + r.urlCount + '\n' +
+             '**Size:** ' + sizeStr(r.fileSize) + '\n\n' +
+             '## Category Breakdown\n\n';
+    r.categories.forEach(function(cat){
+      md += '- **' + cat.name + ':** ' + cat.score + ' / ' + cat.max + '\n';
+    });
+    if (r.errors.length) {
+      md += '\n## Errors (' + r.errors.length + ')\n\n';
+      r.errors.forEach(function(e){ md += '- ' + e.type + ' (URL #' + e.line + ') — ' + e.url + ' — fix: ' + e.fix + '\n'; });
+    }
+    if (r.warnings.length) {
+      md += '\n## Warnings (' + r.warnings.length + ')\n\n';
+      r.warnings.forEach(function(w){ md += '- ' + w.type + ' (URL #' + w.line + ') — ' + w.url + ' — fix: ' + w.fix + '\n'; });
+    }
+    copyText(md).then(function(){
+      var orig = $copyMdBtn.textContent; $copyMdBtn.textContent = '✓ 已复制'; $copyMdBtn.classList.add('success-flash');
+      setTimeout(function(){ $copyMdBtn.textContent = orig; $copyMdBtn.classList.remove('success-flash'); }, 1400);
+    }).catch(function(){ showToast('复制失败', true); });
+  });
+
+  if ($resetBtn) $resetBtn.addEventListener('click', function(){
+    if ($vInput) $vInput.value = '';
+    if ($vCounter) $vCounter.textContent = '0 bytes · 0 URLs detected';
+    if ($rCard) $rCard.hidden = true;
+    lastValidation = null;
+  });
+
+  // ---- History (localStorage, D12 — privacy-safe: hash by urlCount+size only) ----
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveHistory(arr) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, HISTORY_MAX))); } catch (e) {}
+  }
+  function pushHistory(result) {
+    var arr = loadHistory();
+    var hash = result.urlCount + ':' + result.fileSize;
+    arr = arr.filter(function(h){ return h.hash !== hash; });
+    arr.unshift({ hash: hash, score: result.score, type: result.type.primary, urlCount: result.urlCount, fileSize: result.fileSize, ts: Date.now() });
+    saveHistory(arr);
+    renderHistory();
+  }
+  function renderHistory() {
+    var arr = loadHistory();
+    if (!arr.length) { if ($hCard) $hCard.hidden = true; return; }
+    if ($hCard) $hCard.hidden = false;
+    if ($hList) {
+      var html = '';
+      arr.forEach(function(h){
+        var g = gradeFor(h.score);
+        var d = new Date(h.ts);
+        var ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        html += '<li><span><span class="sm-history-score score-' + g + '">' + h.score + '</span>' + h.urlCount + ' URLs · ' + h.type + '</span><span class="sm-history-meta">' + ds + '</span></li>';
+      });
+      $hList.innerHTML = html;
+    }
+  }
+  renderHistory();
+})();
+</script>
+</div>

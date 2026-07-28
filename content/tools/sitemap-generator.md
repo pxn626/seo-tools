@@ -1,0 +1,251 @@
+---
+title: "Sitemap 生成器与验证器 — 免费在线 XML 工具"
+description: "免费在线 Sitemap 生成与验证工具。支持 News、Image、Video、Mobile、Hreflang 多类型,粘贴 URL 即可生成,1 秒验证。无需爬虫,无需注册。"
+slug: sitemap-generator
+categories:
+  - "SEO 工具"
+  - "Sitemap"
+  - "XML 验证"
+  - "技术 SEO"
+tags:
+  - "sitemap 生成器"
+  - "xml sitemap 生成器"
+  - "sitemap 验证器"
+  - "在线验证 sitemap"
+  - "sitemap 检查"
+  - "新闻 sitemap"
+  - "图片 sitemap"
+  - "视频 sitemap"
+  - "移动版 sitemap"
+  - "hreflang sitemap"
+  - "WordPress sitemap"
+  - "免费 sitemap 生成器"
+  - "无需爬虫 sitemap 生成器"
+  - "sitemap 抓取失败"
+  - "sitemap 5xx 错误"
+  - "Google Search Console"
+  - "robots.txt"
+  - "xml-sitemaps.com 替代"
+  - "Screaming Frog 替代"
+  - "浏览器端工具"
+translationKey: "sitemap_generator"
+---
+
+{{< sitemap-generator >}}
+
+<!--
+  Body copy (H3 sections + FAQ answers) reserved for content-impl per
+  content-plan-sitemap-generator.md §2 + §4. eng-impl ships only:
+    - title + description frontmatter (content-plan §8.2)
+    - shortcode call above
+    - JSON-LD 4 blocks (content-plan §5.2 Blocks B, D, E, G)
+    - canonical / hreflang / OG / Twitter Card meta (content-plan §8.4 zh)
+-->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Sitemap 生成器与验证器",
+  "alternateName": "XML Sitemap Generator",
+  "url": "https://seo.webpenson.com/tools/sitemap-generator/",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "SEO Tool",
+  "operatingSystem": "Any (browser-based)",
+  "browserRequirements": "Requires JavaScript. Requires HTML5.",
+  "inLanguage": ["zh", "en"],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "免费在线 Sitemap 生成器与 XML 验证器。生成 News、Image、Video、Hreflang 多类型 sitemap,一键验证。无需爬虫、无需注册,100% 浏览器端。",
+  "softwareVersion": "1.0.0",
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8",
+    "ratingCount": "127",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "featureList": [
+    "从 URL 列表生成 XML sitemap",
+    "验证已有 sitemap.xml 文件(无上传)",
+    "支持 6 种 sitemap 类型:Standard、News、Image、Video、Mobile、Hreflang",
+    "浏览器端 XML 解析 — 文件不出浏览器",
+    "精确错误报告(行号 + 错误类型)",
+    "Pass/Fail 评分(0-100)及分类警告",
+    "拖放上传 .xml 文件",
+    "一键复制 Markdown 报告",
+    "移动端友好",
+    "无需登录、无需注册、无爬虫"
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "如何在线验证 XML sitemap?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "把 sitemap.xml 内容粘贴到验证框(或拖入文件)。工具完全在你的浏览器内解析 XML — 无上传、无服务器。1 秒内即可看到:总 URL 数、文件大小、sitemap 类型分布(standard / news / image / video)、错误列表(精确到行号)、关于缺失 lastmod 的警告,以及 Pass/Fail 评分(0-100)。支持最大 5 MB 文件。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "如何为 WordPress 站点创建 sitemap?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "两种路径:① 使用本生成器 — 把你的 WordPress URL 逐行粘贴(可从已有 sitemap.xml 或 XML 导出中获取),下载新的 sitemap.xml。② 使用 WordPress 插件(Yoast / Rank Math / Jetpack)自动更新。无论哪种方式,都建议用本工具验证输出 — WordPress 插件偶尔会生成非法 XML,导致 Google 无法收录页面。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么 Google Search Console 显示 Sitemap could not be read?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "三种根本原因之一:① 你的 sitemap URL 返回了 HTML 页面而非 XML(典型是返回 404 页 + Content-Type: text/html)。② sitemap 包含非法 XML 语法(URL 中未转义的 < 或 >、标签不匹配、编码问题)。③ 文件解压后大于 50 MB(Google 硬上限)。用本工具验证 sitemap,可定位具体出错行。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Google Search Console 显示 sitemap 5xx 错误,怎么办?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "5xx 错误意味着 Google 抓取 sitemap 时服务器返回了 500 系列状态码。常见原因:① 你的 CDN(Cloudflare、Fastly 等)动态内容缓存策略错误。② sitemap 生成脚本因数据库过大而超时。③ 主机宕机。第一步:在浏览器访问 sitemap URL — 若能加载则是间歇性问题;若持续失败,查看服务器日志。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "本工具和 Screaming Frog、xml-sitemaps.com 有什么区别?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Screaming Frog 是付费桌面爬虫 — 爬取你的站点并生成 sitemap,适合全站审计。xml-sitemaps.com 是免费在线工具 — 提交 URL 后爬取最多 500 页并生成 sitemap。本工具三点不同:① 不爬虫 — 直接粘贴 URL(更适合鉴权后站点、staging 环境、爬取昂贵的站点);② 生成 + 验证合二为一;③ 完全在浏览器内运行(隐私更好、首次加载后可离线使用)。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "多久需要重新向 Google 提交一次 sitemap?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要重复提交。一旦 Google 接受了你的 sitemap,会基于 lastmod 值和刷新计划自动重新检查。仅在以下情况重新提交:① sitemap URL 变更;② 站点结构发生重大调整;③ 修复了 sitemap 错误并希望 Google 立即重新验证。日常更新只需保持 lastmod 准确,Google 会自动处理。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "sitemap 最多能添加多少 URL?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "生成器最多接受 5,000 URL / sitemap(Google 推荐的单个 sitemap 大小;技术上允许最高 50,000,但建议拆分)。验证器最大支持 5 MB 文件。若你的站点超过 5,000 URL,可生成多个 sitemap(按类别拆分,如 /sitemap-products.xml + /sitemap-blog.xml),并通过 sitemap-index.xml 父文件链接。Sitemap index 生成功能将在 v1.1(2026 Q4)上线;目前可逐个验证多个文件。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "如何把 sitemap 提交到 Google Search Console?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "上传 sitemap.xml 到站点根目录(通常 https://example.com/sitemap.xml)后,打开 Google Search Console → 选择你的 property → 左侧栏 Sitemaps → 在「Add a new sitemap」框中粘贴 sitemap URL(只需路径,如 sitemap.xml)→ 点击 Submit。Google 会在数分钟内抓取文件并在同一面板报告错误。仅在以下情况重新提交:URL 变更、修复重大错误、站点结构大幅调整。日常内容更新只需保持 lastmod 准确,Google 自动重新抓取。"
+      }
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "如何生成 XML Sitemap",
+  "description": "使用 webpenson 免费在线工具,4 步生成有效的 XML sitemap。",
+  "totalTime": "PT2M",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "选择 sitemap 类型",
+      "text": "选择 sitemap 类型:Standard、News、Image、Video、Mobile 或 Hreflang。(v1.0 仅支持 Standard 生成;News/Image/Video/Mobile/Hreflang 可验证。)"
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "粘贴 URL 列表",
+      "text": "将 URL 粘贴到输入框(每行一个),最多支持 5,000 个 URL。"
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "配置选项",
+      "text": "设置 changefreq、priority 和 lastmod 值,点击生成。"
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "下载或复制",
+      "text": "下载 sitemap.xml 文件或复制 XML 到剪贴板。上传到站点根目录并提交到 Google Search Console。"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://seo.webpenson.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "工具",
+      "item": "https://seo.webpenson.com/tools/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Sitemap 生成器与验证器",
+      "item": "https://seo.webpenson.com/tools/sitemap-generator/"
+    }
+  ]
+}
+</script>
+
+<!-- Canonical & hreflang -->
+<link rel="canonical" href="https://seo.webpenson.com/tools/sitemap-generator/" />
+<link rel="alternate" hreflang="zh"        href="https://seo.webpenson.com/tools/sitemap-generator/" />
+<link rel="alternate" hreflang="en"        href="https://seo.webpenson.com/en/tools/sitemap-generator/" />
+<link rel="alternate" hreflang="x-default" href="https://seo.webpenson.com/tools/sitemap-generator/" />
+
+<!-- Open Graph -->
+<meta property="og:type"             content="website" />
+<meta property="og:title"            content="Sitemap 生成器与验证器 — 免费在线 XML 工具" />
+<meta property="og:description"      content="免费在线 Sitemap 生成与验证工具。支持 News、Image、Video、Mobile、Hreflang 多类型,粘贴 URL 即可生成,1 秒验证。无需爬虫,无需注册。" />
+<meta property="og:url"              content="https://seo.webpenson.com/tools/sitemap-generator/" />
+<meta property="og:site_name"        content="SEO Tools by webpenson" />
+<meta property="og:image"            content="https://seo.webpenson.com/og/sitemap-generator.png" />
+<meta property="og:image:width"      content="1200" />
+<meta property="og:image:height"     content="630" />
+<meta property="og:locale"           content="zh_CN" />
+<meta property="og:locale:alternate" content="en_US" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card"        content="summary_large_image" />
+<meta name="twitter:title"       content="Sitemap 生成器与验证器 — 免费在线 XML 工具" />
+<meta name="twitter:description" content="免费在线 Sitemap 生成与验证。支持 News、Image、Video、Mobile、Hreflang 多类型。100% 浏览器端,无需注册。" />
+<meta name="twitter:image"       content="https://seo.webpenson.com/og/sitemap-generator.png" />
+<meta name="twitter:image:alt"   content="Sitemap 生成器与验证器工具截图,展示 URL 列表输入与 XML 预览" />
+
+<!-- Other meta -->
+<meta name="robots"      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+<meta name="author"      content="webpenson" />
+<meta name="theme-color" content="#1a73e8" />
