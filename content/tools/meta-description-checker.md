@@ -1,6 +1,6 @@
 ---
-title: "元描述长度检测器 — 免费 SERP 预览工具"
-description: "免费在线元描述长度检测器,实时显示字符数 + 像素宽度,匹配 Google 2025 SERP 双视图预览。支持移动端、CJK 双宽字符、一键复制。无需注册。"
+title: "免费在线元描述长度检测器 — 字符数、像素宽度、CJK 双宽字符 SERP 预览"
+description: "免费在线元描述长度检测器:实时显示字符数、像素宽度(含 CJK 双宽字符宽度),匹配 Google 2025 SERP 双视图预览(桌面 920px + 移动 680px)。支持一键复制、批量对比、JSON-LD schema 输出。完全免费无需注册。"
 slug: meta-description-checker
 date: 2026-07-28T07:00:00Z
 lastmod: 2026-07-28T07:00:00Z
@@ -40,7 +40,7 @@ related:
   - sitemap-generator
   - robots-txt-tester
   - og-preview-debugger
-canonical: "https://seo.webpenson.com/tools/meta-description-checker/"
+canonicalURL: "https://seo.webpenson.com/tools/meta-description-checker/"
 ---
 
 {{< meta-description-checker >}}
@@ -193,3 +193,7 @@ Google 会在 snippet 中加粗匹配关键词,提升 CTR。但**别堆砌**—�
 <meta name="robots"      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <meta name="author"      content="webpenson" />
 <meta name="theme-color" content="#2563eb" />
+
+<!-- SEO TODO (polish branch audit 2026-08-15): 反向内链待补 — 目标工具 feat/* 未合并:
+     http-header-inspector / sitemap-generator / robots-txt-tester / og-preview-debugger.
+     目标工具 merge 入 main 后再起 polish batch 补反向内链。 -->

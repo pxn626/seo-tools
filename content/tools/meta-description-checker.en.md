@@ -40,7 +40,7 @@ related:
   - sitemap-generator
   - robots-txt-tester
   - og-preview-debugger
-canonical: "https://seo.webpenson.com/tools/meta-description-checker/"
+canonicalURL: "https://seo.webpenson.com/tools/meta-description-checker/"
 ---
 
 {{< meta-description-checker >}}
@@ -204,3 +204,7 @@ This tool is part of the **webpenson Technical SEO Toolkit** — a 5-free-tool c
 <meta name="robots"      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <meta name="author"      content="webpenson" />
 <meta name="theme-color" content="#2563eb" />
+
+<!-- SEO TODO (polish branch audit 2026-08-15): reverse-links pending — target tools feat/* not yet merged:
+     http-header-inspector / sitemap-generator / robots-txt-tester / og-preview-debugger.
+     Will be added in a separate polish batch after those targets are merged into main. -->
